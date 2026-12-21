@@ -6,7 +6,15 @@ export type AuthUser = {
   email: string;
   role: UserRole;
   accountStatus: "Active" | "Suspended";
+  bio: string | null;
+  phone: string | null;
   profileImageUrl: string | null;
+};
+
+export type ProfileUpdateInput = {
+  name?: string;
+  bio?: string | null;
+  phone?: string | null;
 };
 
 export type RegisterRole = "PATIENT" | "DOCTOR";

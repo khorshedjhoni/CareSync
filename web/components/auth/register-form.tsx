@@ -14,6 +14,8 @@ import {
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { AuthDivider } from "@/components/auth/auth-divider";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -182,11 +184,22 @@ export function RegisterForm() {
           Create your account
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Choose how you&apos;ll use CareSync and fill in your details below.
+          Join with Google as a Patient, or choose an account type and fill in
+          your details below.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <div className="mt-6 space-y-3">
+        <GoogleSignInButton label="Sign up with Google" />
+        <p className="text-xs leading-5 text-muted-foreground">
+          Google sign-in creates a Patient account. To join as a Doctor, create
+          an account below and complete verification before offering
+          appointments.
+        </p>
+        <AuthDivider label="or register with email" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-5 space-y-5">
         {formError && (
           <div
             id="register-form-error"

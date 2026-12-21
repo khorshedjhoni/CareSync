@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown, Loader2, LogOut } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, Loader2, LogOut, UserRound } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -62,6 +63,12 @@ export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/profile">
+            <UserRound aria-hidden="true" />
+            Profile
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           disabled={loggingOut}
           onSelect={(event) => {

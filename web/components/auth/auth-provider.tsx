@@ -25,6 +25,7 @@ type AuthContextValue = {
   login: (input: LoginInput) => Promise<AuthUser>;
   register: (input: RegisterInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  applyUser: (user: AuthUser) => void;
 };
 
 type AuthResponse = {
@@ -92,9 +93,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("unauthenticated");
   }, []);
 
+  const applyUser = useCallback((nextUser: AuthUser): void => {
+    setUser(nextUser);
+    setStatus("authenticated");
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, login, register, logout }),
-    [user, status, login, register, logout],
+    () => ({ user, status, login, register, logout, applyUser }),
+    [user, status, login, register, logout, applyUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

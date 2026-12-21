@@ -7,6 +7,8 @@ import { ArrowRight, CircleAlert, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { AuthDivider } from "@/components/auth/auth-divider";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -15,7 +17,11 @@ import {
   getApiErrorMessage,
 } from "@/lib/api";
 
-export function LoginForm() {
+type LoginFormProps = {
+  oauthErrorMessage?: string | null;
+};
+
+export function LoginForm({ oauthErrorMessage = null }: LoginFormProps) {
   const { login, status } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -110,11 +116,28 @@ export function LoginForm() {
           Sign in to your account
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Enter the email address and password you used to register.
+          Use Google or enter the email address and password you used to
+          register.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <div className="mt-6 space-y-4">
+        {oauthErrorMessage && (
+          <div
+            id="login-oauth-error"
+            role="alert"
+            className="flex gap-2.5 rounded-2xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm leading-6 text-destructive"
+          >
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p>{oauthErrorMessage}</p>
+          </div>
+        )}
+
+        <GoogleSignInButton />
+        <AuthDivider label="or sign in with email" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-5 space-y-5">
         {formError && (
           <div
             id="login-form-error"

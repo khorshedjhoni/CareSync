@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowUpRight, Loader2, LogOut, Menu } from "lucide-react";
+import { ArrowUpRight, Loader2, LogOut, Menu, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
@@ -188,10 +188,22 @@ export function SiteHeader() {
                       </p>
                     </div>
                   </div>
+                  <SheetClose asChild>
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="mt-4 w-full bg-background/70"
+                    >
+                      <Link href="/profile">
+                        <UserRound aria-hidden="true" />
+                        Profile
+                      </Link>
+                    </Button>
+                  </SheetClose>
                   <Button
                     type="button"
                     variant="outline"
-                    className="mt-4 w-full bg-background/70"
+                    className="mt-2 w-full bg-background/70"
                     onClick={() => {
                       void handleLogout();
                     }}
