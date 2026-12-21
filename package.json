@@ -8,6 +8,8 @@
   "scripts": {
     "dev:web": "pnpm --filter @caresync/web dev",
     "dev:api": "pnpm --filter @caresync/api dev",
+    "db:setup": "pnpm --filter @caresync/api db:setup",
+    "seed:admin": "pnpm --filter @caresync/api seed:admin",
     "build": "pnpm --filter @caresync/api build && pnpm --filter @caresync/web build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint"
