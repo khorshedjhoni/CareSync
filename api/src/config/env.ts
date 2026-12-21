@@ -8,12 +8,34 @@ function readPort(value: string | undefined): number {
   return port;
 }
 
+function readAppOrigin(value: string | undefined): string {
+  const candidate = value?.trim() || "http://localhost:3000";
+  let url: URL;
+  try {
+    url = new URL(candidate);
+  } catch {
+    throw new Error("APP_ORIGIN must be a valid absolute URL.");
+  }
+
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("APP_ORIGIN must use http or https.");
+  }
+
+  if (url.pathname !== "/" || url.search || url.hash || url.username || url.password) {
+    throw new Error("APP_ORIGIN must contain only a scheme, host, and optional port.");
+  }
+
+  return url.origin;
+}
+
 export const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: readPort(process.env.PORT),
   mongoUri: process.env.MONGODB_URI?.trim() || undefined,
   mongoDbName: process.env.MONGODB_DB_NAME?.trim() || "caresync",
-  appOrigin: process.env.APP_ORIGIN?.trim() || "http://localhost:3000",
+  appOrigin: readAppOrigin(process.env.APP_ORIGIN),
+  jwtSecret: process.env.JWT_SECRET?.trim() || undefined,
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || "7d",
 });
 
 export function isProduction(): boolean {

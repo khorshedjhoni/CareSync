@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import { AppError } from "../lib/http-error.js";
 import { isProduction } from "../config/env.js";
+import { AppError } from "../lib/http-error.js";
 
 type ErrorBody = {
   error: {
@@ -10,7 +10,12 @@ type ErrorBody = {
   };
 };
 
-export function notFoundHandler(req: Request, res: Response): void {
+type BodyParserError = Error & {
+  status?: number;
+  type?: string;
+};
+
+export function notFoundHandler(_req: Request, res: Response): void {
   const body: ErrorBody = {
     error: {
       code: "NOT_FOUND",
@@ -33,6 +38,12 @@ export function errorHandler(
   }
 
   if (error instanceof AppError) {
+    if (error.headers) {
+      for (const [name, value] of Object.entries(error.headers)) {
+        res.setHeader(name, value);
+      }
+    }
+
     const body: ErrorBody = {
       error: {
         code: error.code,
@@ -45,6 +56,27 @@ export function errorHandler(
     }
 
     res.status(error.statusCode).json(body);
+    return;
+  }
+
+  const parserError = error as BodyParserError;
+  if (parserError.type === "entity.parse.failed") {
+    res.status(400).json({
+      error: {
+        code: "INVALID_JSON",
+        message: "The request body is not valid JSON.",
+      },
+    } satisfies ErrorBody);
+    return;
+  }
+
+  if (parserError.type === "entity.too.large") {
+    res.status(413).json({
+      error: {
+        code: "PAYLOAD_TOO_LARGE",
+        message: "The request body is too large.",
+      },
+    } satisfies ErrorBody);
     return;
   }
 
