@@ -1,0 +1,15 @@
+{
+  "name": "caresync",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @caresync/web dev",
+    "dev:api": "pnpm --filter @caresync/api dev",
+    "build": "pnpm --filter @caresync/api build && pnpm --filter @caresync/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
+  }
+}
