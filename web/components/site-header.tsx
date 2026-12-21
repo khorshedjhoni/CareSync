@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ArrowUpRight, Loader2, LogOut, Menu } from "lucide-react";
+import { toast } from "sonner";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +18,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { UserAvatar } from "@/components/ui/user-avatar";
+import { UserMenu } from "@/components/user-menu";
+import { getApiErrorMessage } from "@/lib/api";
+import { ROLE_LABELS } from "@/lib/auth-types";
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -24,13 +31,42 @@ const navigation = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const { user, status, logout } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  async function handleLogout() {
+    if (loggingOut) {
+      return;
+    }
+
+    setLoggingOut(true);
+    try {
+      await logout();
+      toast.success("You have been logged out.");
+      setOpen(false);
+      if (pathname !== "/") {
+        router.replace("/");
+      }
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "We couldn't log you out. Please try again.",
+        ),
+      );
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/75 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link
           href="/"
-          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           aria-label="CareSync home"
         >
           <BrandLogo />
@@ -51,13 +87,40 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden md:block">
-          <Button asChild size="sm">
-            <Link href="/#how-it-works">
-              See how it works
-              <ArrowUpRight aria-hidden="true" />
-            </Link>
-          </Button>
+        <div className="hidden items-center justify-end md:flex">
+          {status === "loading" ? (
+            <div
+              role="status"
+              className="flex items-center gap-2 rounded-full border border-border/70 bg-background/60 p-1.5 pr-3"
+            >
+              <span
+                className="size-8 animate-pulse rounded-full bg-muted"
+                aria-hidden="true"
+              />
+              <span
+                className="h-3.5 w-20 animate-pulse rounded-full bg-muted"
+                aria-hidden="true"
+              />
+              <span className="sr-only">Checking sign-in status</span>
+            </div>
+          ) : user ? (
+            <UserMenu
+              user={user}
+              loggingOut={loggingOut}
+              onLogout={() => {
+                void handleLogout();
+              }}
+            />
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/login">Sign in</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href="/register">Create account</Link>
+              </Button>
+            </div>
+          )}
         </div>
 
         <Sheet open={open} onOpenChange={setOpen}>
@@ -101,14 +164,70 @@ export function SiteHeader() {
             </nav>
 
             <div className="mt-auto rounded-2xl bg-accent/55 p-5">
-              <p className="font-heading text-xl leading-snug text-foreground">
-                Care that feels considered, from the first search onward.
-              </p>
-              <SheetClose asChild>
-                <Button asChild className="mt-4 w-full">
-                  <Link href="/#how-it-works">See how it works</Link>
-                </Button>
-              </SheetClose>
+              {status === "loading" ? (
+                <div
+                  role="status"
+                  className="flex items-center gap-2.5 text-sm text-muted-foreground"
+                >
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  Checking sign-in status…
+                </div>
+              ) : user ? (
+                <>
+                  <div className="flex items-center gap-3">
+                    <UserAvatar user={user} className="size-11 text-sm" />
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-foreground">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {user.email}
+                      </p>
+                      <p className="mt-1 text-[0.65rem] font-semibold tracking-[0.12em] text-primary uppercase">
+                        {ROLE_LABELS[user.role]}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-4 w-full bg-background/70"
+                    onClick={() => {
+                      void handleLogout();
+                    }}
+                    disabled={loggingOut}
+                  >
+                    {loggingOut ? (
+                      <Loader2 className="animate-spin" aria-hidden="true" />
+                    ) : (
+                      <LogOut aria-hidden="true" />
+                    )}
+                    {loggingOut ? "Logging out…" : "Logout"}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="font-heading text-xl leading-snug text-foreground">
+                    Sign in or create an account to continue with CareSync.
+                  </p>
+                  <div className="mt-4 grid gap-2">
+                    <SheetClose asChild>
+                      <Button asChild className="w-full">
+                        <Link href="/register">Create account</Link>
+                      </Button>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Button
+                        asChild
+                        variant="outline"
+                        className="w-full bg-background/70"
+                      >
+                        <Link href="/login">Sign in</Link>
+                      </Button>
+                    </SheetClose>
+                  </div>
+                </>
+              )}
             </div>
           </SheetContent>
         </Sheet>
