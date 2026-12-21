@@ -4,7 +4,11 @@ import { isProduction } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { protectCookieMutations } from "./middleware/origin.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { googleOAuthRouter } from "./modules/google-oauth/google-oauth.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
+import { profileRouter } from "./modules/profile/profile.routes.js";
+
+const defaultJsonParser = express.json({ limit: "1mb" });
 
 export function createApp(): express.Express {
   const app = express();
@@ -18,10 +22,22 @@ export function createApp(): express.Express {
     next();
   });
   app.use(protectCookieMutations);
-  app.use(express.json({ limit: "1mb" }));
+  app.use((req, res, next) => {
+    if (
+      req.method === "POST" &&
+      (req.path === "/api/profile/avatar" || req.path === "/api/profile/avatar/")
+    ) {
+      next();
+      return;
+    }
+
+    defaultJsonParser(req, res, next);
+  });
 
   app.use("/api/health", healthRouter);
+  app.use("/api/auth/google", googleOAuthRouter);
   app.use("/api/auth", authRouter);
+  app.use("/api/profile", profileRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

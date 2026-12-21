@@ -36,6 +36,11 @@ export const env = Object.freeze({
   appOrigin: readAppOrigin(process.env.APP_ORIGIN),
   jwtSecret: process.env.JWT_SECRET?.trim() || undefined,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || "7d",
+  googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || undefined,
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() || undefined,
+  googleOAuthRedirectUri:
+    process.env.GOOGLE_OAUTH_REDIRECT_URI?.trim() || undefined,
+  imgbbApiKey: process.env.IMGBB_API_KEY?.trim() || undefined,
 });
 
 export function isProduction(): boolean {

@@ -25,7 +25,7 @@ export type AuthSession = {
   expiresInSeconds: number;
 };
 
-function createSession(user: UserDocument): AuthSession {
+export function createSessionForUser(user: UserDocument): AuthSession {
   const { token, expiresInSeconds } = signSessionToken(user._id);
   return {
     user: toPublicUser(user),
@@ -57,6 +57,8 @@ export async function registerUser(input: RegisterInput): Promise<AuthSession> {
       authProvider: "PASSWORD",
       role: input.role,
       accountStatus: "Active",
+      bio: null,
+      phone: null,
       profileImageUrl: input.profileImageUrl,
       createdAt: now,
       updatedAt: now,
@@ -73,7 +75,7 @@ export async function registerUser(input: RegisterInput): Promise<AuthSession> {
     throw error;
   }
 
-  return createSession(user);
+  return createSessionForUser(user);
 }
 
 export async function loginUser(input: LoginInput): Promise<AuthSession> {
@@ -99,7 +101,7 @@ export async function loginUser(input: LoginInput): Promise<AuthSession> {
     );
   }
 
-  return createSession(user);
+  return createSessionForUser(user);
 }
 
 export function getCurrentUser(user: AuthenticatedUser): PublicUser {
@@ -109,6 +111,8 @@ export function getCurrentUser(user: AuthenticatedUser): PublicUser {
     email: user.email,
     role: user.role,
     accountStatus: user.accountStatus,
+    bio: user.bio,
+    phone: user.phone,
     profileImageUrl: user.profileImageUrl,
   };
 }

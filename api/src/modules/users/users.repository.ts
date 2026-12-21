@@ -24,6 +24,33 @@ export async function findUserById(
   return collection.findOne({ _id: id });
 }
 
+export async function findUserByGoogleSub(
+  googleSub: string,
+): Promise<UserDocument | null> {
+  const collection = await usersCollection();
+  return collection.findOne({ googleSub });
+}
+
+export type UserUpdateFields = {
+  name?: string;
+  bio?: string | null;
+  phone?: string | null;
+  profileImageUrl?: string | null;
+  updatedAt: Date;
+};
+
+export async function updateUserById(
+  id: ObjectId,
+  updates: UserUpdateFields,
+): Promise<UserDocument | null> {
+  const collection = await usersCollection();
+  return collection.findOneAndUpdate(
+    { _id: id },
+    { $set: updates },
+    { returnDocument: "after" },
+  );
+}
+
 export async function insertUser(
   user: NewUserDocument,
 ): Promise<UserDocument> {

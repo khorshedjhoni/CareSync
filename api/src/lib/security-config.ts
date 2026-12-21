@@ -1,4 +1,4 @@
-import { env } from "../config/env.js";
+import { env, isProduction } from "../config/env.js";
 import { AppError } from "./http-error.js";
 
 const DURATION_UNITS: Record<string, number> = {
@@ -52,4 +52,71 @@ export function getSessionConfig(): SessionConfig {
     secret,
     expiresInSeconds: parseExpiresInSeconds(env.jwtExpiresIn),
   };
+}
+
+export type GoogleOAuthConfig = {
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+};
+
+function oauthConfigurationError(): AppError {
+  return new AppError(
+    503,
+    "OAUTH_NOT_CONFIGURED",
+    "Google sign-in is not configured correctly.",
+  );
+}
+
+export function getGoogleOAuthConfig(): GoogleOAuthConfig {
+  const clientId = env.googleClientId;
+  const clientSecret = env.googleClientSecret;
+  const rawRedirectUri = env.googleOAuthRedirectUri;
+
+  if (!clientId || !clientSecret || !rawRedirectUri) {
+    throw oauthConfigurationError();
+  }
+
+  let redirectUrl: URL;
+  try {
+    redirectUrl = new URL(rawRedirectUri);
+  } catch {
+    throw oauthConfigurationError();
+  }
+
+  const allowedProtocol =
+    redirectUrl.protocol === "https:" ||
+    (redirectUrl.protocol === "http:" && !isProduction());
+
+  if (
+    !allowedProtocol ||
+    redirectUrl.origin !== env.appOrigin ||
+    redirectUrl.pathname !== "/api/auth/google/callback" ||
+    redirectUrl.search ||
+    redirectUrl.hash ||
+    redirectUrl.username ||
+    redirectUrl.password
+  ) {
+    throw oauthConfigurationError();
+  }
+
+  return {
+    clientId,
+    clientSecret,
+    redirectUri: redirectUrl.href,
+  };
+}
+
+export function getImgBbApiKey(): string {
+  const apiKey = env.imgbbApiKey;
+
+  if (!apiKey) {
+    throw new AppError(
+      503,
+      "AVATAR_NOT_CONFIGURED",
+      "Profile photo uploads are not configured.",
+    );
+  }
+
+  return apiKey;
 }

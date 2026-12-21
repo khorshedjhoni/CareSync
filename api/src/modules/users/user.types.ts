@@ -13,6 +13,8 @@ export type UserDocument = {
   authProvider: AuthProvider;
   role: UserRole;
   accountStatus: AccountStatus;
+  bio?: string | null;
+  phone?: string | null;
   profileImageUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -26,6 +28,8 @@ export type AuthenticatedUser = {
   email: string;
   role: UserRole;
   accountStatus: AccountStatus;
+  bio: string | null;
+  phone: string | null;
   profileImageUrl: string | null;
 };
 
@@ -35,8 +39,14 @@ export type PublicUser = {
   email: string;
   role: UserRole;
   accountStatus: AccountStatus;
+  bio: string | null;
+  phone: string | null;
   profileImageUrl: string | null;
 };
+
+function normalizeOptionalText(value: string | null | undefined): string | null {
+  return typeof value === "string" ? value : null;
+}
 
 export function toAuthenticatedUser(user: UserDocument): AuthenticatedUser {
   return {
@@ -45,6 +55,8 @@ export function toAuthenticatedUser(user: UserDocument): AuthenticatedUser {
     email: user.email,
     role: user.role,
     accountStatus: user.accountStatus,
+    bio: normalizeOptionalText(user.bio),
+    phone: normalizeOptionalText(user.phone),
     profileImageUrl: user.profileImageUrl,
   };
 }
@@ -56,6 +68,8 @@ export function toPublicUser(user: UserDocument): PublicUser {
     email: user.email,
     role: user.role,
     accountStatus: user.accountStatus,
+    bio: normalizeOptionalText(user.bio),
+    phone: normalizeOptionalText(user.phone),
     profileImageUrl: user.profileImageUrl,
   };
 }
