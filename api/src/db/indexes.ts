@@ -1,5 +1,6 @@
 import type { Db } from "mongodb";
 
+import { APPOINTMENTS_COLLECTION } from "../modules/appointments/appointment.repository.js";
 import { SUPPORT_TICKETS_COLLECTION } from "../modules/contact/contact.repository.js";
 import { LICENSE_DOCUMENTS_COLLECTION } from "../modules/doctor-verification/doctor-verification.repository.js";
 import { CONDITIONS_COLLECTION, DEPARTMENTS_COLLECTION } from "../modules/taxonomy/taxonomy.repository.js";
@@ -132,6 +133,37 @@ export async function ensureSlotIndexes(database: Db): Promise<void> {
   ]);
 }
 
+export async function ensureAppointmentIndexes(database: Db): Promise<void> {
+  await database.collection(APPOINTMENTS_COLLECTION).createIndexes([
+    {
+      key: { activeSlotId: 1 },
+      name: "appointments_active_slot_unique",
+      unique: true,
+      partialFilterExpression: { activeSlotId: { $type: "objectId" } },
+    },
+    {
+      key: { patientId: 1, startAt: -1 },
+      name: "appointments_patient_start",
+    },
+    {
+      key: { doctorId: 1, startAt: -1 },
+      name: "appointments_doctor_start",
+    },
+    {
+      key: { status: 1, holdExpiresAt: 1 },
+      name: "appointments_status_hold_expires",
+    },
+    {
+      key: { slotId: 1 },
+      name: "appointments_slot",
+    },
+    {
+      key: { reservationId: 1 },
+      name: "appointments_reservation",
+    },
+  ]);
+}
+
 export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureUsersIndexes(database);
   await ensureRateLimitIndexes(database);
@@ -140,4 +172,5 @@ export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureAuditLogIndexes(database);
   await ensureDoctorVerificationIndexes(database);
   await ensureSlotIndexes(database);
+  await ensureAppointmentIndexes(database);
 }

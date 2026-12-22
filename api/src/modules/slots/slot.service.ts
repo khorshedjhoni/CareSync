@@ -6,6 +6,7 @@ import { findUserById } from "../users/users.repository.js";
 import type { UserDocument } from "../users/user.types.js";
 import type { ConsultationMode } from "../doctor-verification/doctor-verification.types.js";
 import { runInTransaction } from "../../db/transactions.js";
+import { releaseExpiredHolds } from "../appointments/appointment.cleanup.js";
 import * as scheduleRepository from "./schedule.repository.js";
 import * as slotRepository from "./slot.repository.js";
 import { resolveSlotSchedule } from "./slot-time.js";
@@ -166,6 +167,7 @@ function toSlotView(
 export async function listMySlots(userId: ObjectId): Promise<SlotView[]> {
   const doctor = assertEligibleDoctor(await findUserById(userId));
   const context = toDoctorContext(doctor);
+  await releaseExpiredHolds();
   const records = await slotRepository.findSlotsByDoctor(userId);
   return records.map((record) => toSlotView(record, context));
 }
@@ -190,6 +192,7 @@ export async function getPublicDoctorAvailability(
 
   const details = user.doctorApplication.details;
   const context = toDoctorContext(user);
+  await releaseExpiredHolds();
   const records = await slotRepository.findPublicAvailableSlots(
     doctorId,
     new Date(),

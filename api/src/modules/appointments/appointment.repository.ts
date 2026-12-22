@@ -1,0 +1,132 @@
+import {
+  type ClientSession,
+  type Collection,
+  type Document,
+  type Filter,
+  ObjectId,
+} from "mongodb";
+
+import { getDatabase } from "../../db/mongo.js";
+import type { AppointmentRecord } from "./appointment.types.js";
+
+export const APPOINTMENTS_COLLECTION = "appointments";
+
+/**
+ * Payment-attempt documents are owned by the later payment phase. Phase 7
+ * only reads this collection to decide whether a held reservation is safe to
+ * release. Any matching attempt means the payment outcome may be in progress
+ * or uncertain, so the hold is never released.
+ */
+export const PAYMENT_ATTEMPTS_COLLECTION = "payments";
+
+async function appointmentsCollection(): Promise<
+  Collection<AppointmentRecord>
+> {
+  const database = await getDatabase();
+  return database.collection<AppointmentRecord>(APPOINTMENTS_COLLECTION);
+}
+
+export async function insertAppointment(
+  record: AppointmentRecord,
+  session: ClientSession,
+): Promise<void> {
+  const collection = await appointmentsCollection();
+  await collection.insertOne(record, { session });
+}
+
+export async function findAppointmentById(
+  appointmentId: ObjectId,
+  session?: ClientSession,
+): Promise<AppointmentRecord | null> {
+  const collection = await appointmentsCollection();
+  if (session) {
+    return collection.findOne({ _id: appointmentId }, { session });
+  }
+
+  return collection.findOne({ _id: appointmentId });
+}
+
+export async function hasPaymentAttemptForHold(
+  hold: {
+    appointmentId: ObjectId | null;
+    slotId: ObjectId;
+    reservationId: string;
+  },
+  session: ClientSession,
+): Promise<boolean> {
+  const database = await getDatabase();
+  const conditions: Filter<Document>[] = [
+    { slotId: hold.slotId },
+    { reservationId: hold.reservationId },
+  ];
+
+  if (hold.appointmentId) {
+    conditions.push({ appointmentId: hold.appointmentId });
+  }
+
+  const attempt = await database
+    .collection(PAYMENT_ATTEMPTS_COLLECTION)
+    .findOne(
+      { $or: conditions },
+      { session, projection: { _id: 1 } },
+    );
+
+  return attempt !== null;
+}
+
+export async function cancelExpiredPendingAppointment(
+  appointmentId: ObjectId,
+  slotId: ObjectId,
+  reservationId: string,
+  now: Date,
+  session: ClientSession,
+): Promise<boolean> {
+  const collection = await appointmentsCollection();
+  const result = await collection.updateOne(
+    {
+      _id: appointmentId,
+      slotId,
+      reservationId,
+      status: "Pending",
+      paymentStatus: "Unpaid",
+    },
+    {
+      $set: {
+        status: "Cancelled",
+        activeSlotId: null,
+        cancelledAt: now,
+        cancellationReason:
+          "The reservation hold expired before payment was started.",
+        updatedAt: now,
+      },
+    },
+    { session },
+  );
+
+  return result.modifiedCount === 1;
+}
+
+export async function clearActiveSlotForCancelledAppointment(
+  appointmentId: ObjectId,
+  slotId: ObjectId,
+  reservationId: string,
+  now: Date,
+  session: ClientSession,
+): Promise<void> {
+  const collection = await appointmentsCollection();
+  await collection.updateOne(
+    {
+      _id: appointmentId,
+      slotId,
+      reservationId,
+      status: "Cancelled",
+    },
+    {
+      $set: {
+        activeSlotId: null,
+        updatedAt: now,
+      },
+    },
+    { session },
+  );
+}

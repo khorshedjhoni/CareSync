@@ -63,6 +63,96 @@ export async function findSlotForDoctorById(
   return collection.findOne({ _id: slotId, doctorId }, { session });
 }
 
+export async function findSlotById(
+  slotId: ObjectId,
+  session: ClientSession,
+): Promise<SlotRecord | null> {
+  const collection = await slotsCollection();
+  return collection.findOne({ _id: slotId }, { session });
+}
+
+export async function findExpiredHeldSlots(
+  now: Date,
+  limit: number,
+): Promise<SlotRecord[]> {
+  const collection = await slotsCollection();
+  return collection
+    .find({
+      status: "held",
+      holdExpiresAt: { $lte: now },
+    })
+    .sort({ holdExpiresAt: 1 })
+    .limit(limit)
+    .toArray();
+}
+
+export async function claimAvailableSlot(
+  claim: {
+    slotId: ObjectId;
+    doctorId: ObjectId;
+    now: Date;
+    reservationId: string;
+    appointmentId: ObjectId;
+    holdExpiresAt: Date;
+  },
+  session: ClientSession,
+): Promise<SlotRecord | null> {
+  const collection = await slotsCollection();
+  return collection.findOneAndUpdate(
+    {
+      _id: claim.slotId,
+      doctorId: claim.doctorId,
+      status: "available",
+      startAt: { $gt: claim.now },
+      reservationId: null,
+      appointmentId: null,
+      holdExpiresAt: null,
+    },
+    {
+      $set: {
+        status: "held",
+        reservationId: claim.reservationId,
+        appointmentId: claim.appointmentId,
+        holdExpiresAt: claim.holdExpiresAt,
+        updatedAt: claim.now,
+      },
+    },
+    {
+      session,
+      returnDocument: "after",
+    },
+  );
+}
+
+export async function releaseExpiredHeldSlot(
+  slotId: ObjectId,
+  reservationId: string,
+  now: Date,
+  session: ClientSession,
+): Promise<boolean> {
+  const collection = await slotsCollection();
+  const result = await collection.updateOne(
+    {
+      _id: slotId,
+      status: "held",
+      reservationId,
+      holdExpiresAt: { $lte: now },
+    },
+    {
+      $set: {
+        status: "available",
+        reservationId: null,
+        appointmentId: null,
+        holdExpiresAt: null,
+        updatedAt: now,
+      },
+    },
+    { session },
+  );
+
+  return result.modifiedCount === 1;
+}
+
 export async function hasOverlappingSlot(
   doctorId: ObjectId,
   startAt: Date,
