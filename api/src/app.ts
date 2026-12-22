@@ -17,6 +17,8 @@ import { doctorVerificationRouter } from "./modules/doctor-verification/doctor-v
 import { publicDoctorSlotsRouter, slotsRouter } from "./modules/slots/slot.routes.js";
 import { paymentsRouter, stripeWebhookRouter } from "./modules/payments/payment.routes.js";
 import { taxonomyRouter } from "./modules/taxonomy/taxonomy.routes.js";
+import { adminAnalyticsRouter, analyticsRouter } from "./modules/analytics/analytics.routes.js";
+import { adminUsersRouter } from "./modules/admin/admin-users.routes.js";
 
 const defaultJsonParser = express.json({ limit: "1mb" });
 
@@ -72,9 +74,12 @@ export function createApp(): express.Express {
   app.use("/api/appointments", clinicalRouter);
   app.use("/api/appointments", appointmentReviewsRouter);
   app.use("/api/appointments", appointmentsRouter);
+  app.use("/api/analytics", analyticsRouter);
   app.use("/api/payments", paymentsRouter);
   app.use("/api/doctors", publicDoctorSlotsRouter);
   app.use("/api/admin", doctorVerificationAdminRouter);
+  app.use("/api/admin", adminAnalyticsRouter);
+  app.use("/api/admin", adminUsersRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
@@ -85,5 +90,6 @@ export function createApp(): express.Express {
 const app = createApp();
 
 export default app;
+
 
 

@@ -10,6 +10,7 @@ import type {
   DoctorApplication,
   VerificationBadge,
 } from "../doctor-verification/doctor-verification.types.js";
+import type { AccountStatus, UserRole } from "./user.types.js";
 
 export const USERS_COLLECTION = "users";
 
@@ -72,4 +73,43 @@ export async function insertUser(
   const document: UserDocument = { _id: new ObjectId(), ...user };
   await collection.insertOne(document);
   return document;
+}
+
+export type UserListFilters = {
+  search?: string;
+  role?: UserRole;
+  accountStatus?: AccountStatus;
+};
+
+export async function listUsers(filters: UserListFilters): Promise<UserDocument[]> {
+  const collection = await usersCollection();
+  const query: Record<string, unknown> = {};
+  if (filters.role) query.role = filters.role;
+  if (filters.accountStatus) query.accountStatus = filters.accountStatus;
+  if (filters.search) {
+    const q = filters.search.trim();
+    if (q) {
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      query.$or = [
+        { name: { $regex: escaped, $options: "i" } },
+        { email: { $regex: escaped, $options: "i" } },
+      ];
+    }
+  }
+  return collection.find(query).sort({ createdAt: -1 }).limit(100).toArray();
+}
+
+export async function countActiveAdmins(): Promise<number> {
+  const collection = await usersCollection();
+  return collection.countDocuments({ role: "ADMIN", accountStatus: "Active" });
+}
+
+export async function updateUserStatusById(id: ObjectId, accountStatus: AccountStatus, updatedAt: Date): Promise<UserDocument | null> {
+  const collection = await usersCollection();
+  return collection.findOneAndUpdate({ _id: id }, { $set: { accountStatus, updatedAt } }, { returnDocument: "after" });
+}
+
+export async function updateUserRoleById(id: ObjectId, role: UserRole, updatedAt: Date): Promise<UserDocument | null> {
+  const collection = await usersCollection();
+  return collection.findOneAndUpdate({ _id: id }, { $set: { role, updatedAt } }, { returnDocument: "after" });
 }
