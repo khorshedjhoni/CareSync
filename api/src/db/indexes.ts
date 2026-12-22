@@ -4,6 +4,8 @@ import { SUPPORT_TICKETS_COLLECTION } from "../modules/contact/contact.repositor
 import { LICENSE_DOCUMENTS_COLLECTION } from "../modules/doctor-verification/doctor-verification.repository.js";
 import { CONDITIONS_COLLECTION, DEPARTMENTS_COLLECTION } from "../modules/taxonomy/taxonomy.repository.js";
 import { RATE_LIMITS_COLLECTION } from "../modules/rate-limit/rate-limit.repository.js";
+import { SCHEDULE_VERSIONS_COLLECTION } from "../modules/slots/schedule.repository.js";
+import { SLOTS_COLLECTION } from "../modules/slots/slot.repository.js";
 import { USERS_COLLECTION } from "../modules/users/users.repository.js";
 import type { UserDocument } from "../modules/users/user.types.js";
 
@@ -105,6 +107,31 @@ export async function ensureDoctorVerificationIndexes(database: Db): Promise<voi
   ]);
 }
 
+export async function ensureSlotIndexes(database: Db): Promise<void> {
+  await database.collection(SLOTS_COLLECTION).createIndexes([
+    {
+      key: { doctorId: 1, date: 1, status: 1 },
+      name: "slots_doctor_date_status",
+    },
+    {
+      key: { doctorId: 1, startAt: 1 },
+      name: "slots_doctor_start_at",
+    },
+    {
+      key: { status: 1, holdExpiresAt: 1 },
+      name: "slots_status_hold_expires_at",
+    },
+  ]);
+
+  await database.collection(SCHEDULE_VERSIONS_COLLECTION).createIndexes([
+    {
+      key: { doctorId: 1, date: 1 },
+      name: "schedule_versions_doctor_date_unique",
+      unique: true,
+    },
+  ]);
+}
+
 export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureUsersIndexes(database);
   await ensureRateLimitIndexes(database);
@@ -112,4 +139,5 @@ export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureSupportTicketIndexes(database);
   await ensureAuditLogIndexes(database);
   await ensureDoctorVerificationIndexes(database);
+  await ensureSlotIndexes(database);
 }

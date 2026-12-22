@@ -16,6 +16,10 @@ async function setupDatabase(): Promise<void> {
 
   const userIndexes = await database.collection("users").indexes();
   const rateLimitIndexes = await database.collection("rateLimits").indexes();
+  const slotIndexes = await database.collection("slots").indexes();
+  const scheduleVersionIndexes = await database
+    .collection("scheduleVersions")
+    .indexes();
 
   const taxonomy = await seedDefaultTaxonomy();
 
@@ -25,6 +29,12 @@ async function setupDatabase(): Promise<void> {
   );
   console.log(
     `Rate limit indexes: ${rateLimitIndexes.map((index) => index.name ?? "(unnamed)").join(", ")}`,
+  );
+  console.log(
+    `Slot indexes: ${slotIndexes.map((index) => index.name ?? "(unnamed)").join(", ")}`,
+  );
+  console.log(
+    `Schedule version indexes: ${scheduleVersionIndexes.map((index) => index.name ?? "(unnamed)").join(", ")}`,
   );
   console.log(
     `Taxonomy: ${taxonomy.departments} departments and ${taxonomy.conditions} conditions seeded.`,

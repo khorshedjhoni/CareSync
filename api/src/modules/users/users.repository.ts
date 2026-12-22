@@ -1,4 +1,8 @@
-import { ObjectId, type Collection } from "mongodb";
+import {
+  ObjectId,
+  type ClientSession,
+  type Collection,
+} from "mongodb";
 
 import { getDatabase } from "../../db/mongo.js";
 import type { NewUserDocument, UserDocument } from "./user.types.js";
@@ -23,8 +27,12 @@ export async function findUserByEmail(
 
 export async function findUserById(
   id: ObjectId,
+  session?: ClientSession,
 ): Promise<UserDocument | null> {
   const collection = await usersCollection();
+  if (session) {
+    return collection.findOne({ _id: id }, { session });
+  }
   return collection.findOne({ _id: id });
 }
 
