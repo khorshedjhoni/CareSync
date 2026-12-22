@@ -1,4 +1,4 @@
-import type { RequestHandler } from "express";
+﻿import type { RequestHandler } from "express";
 
 import {
   ensurePlainObject,
@@ -6,6 +6,7 @@ import {
   rejectUnknownFields,
   validationError,
 } from "../users/user.validation.js";
+import { findActiveDepartments } from "../taxonomy/taxonomy.repository.js";
 import {
   CONSULTATION_MODES,
   type ConsultationMode,
@@ -167,14 +168,14 @@ function parseExperience(value: unknown): string {
   return experience;
 }
 
-export function parseDoctorApplicationInput(value: unknown): DoctorApplicationInput {
+export async function parseDoctorApplicationInput(value: unknown): Promise<DoctorApplicationInput> {
   const input = ensurePlainObject(value);
   rejectUnknownFields(input, APPLICATION_FIELDS);
 
   const professionalName = parseName(input.professionalName);
   const specialtyOrDepartmentRaw = input.specialtyOrDepartment;
   if (typeof specialtyOrDepartmentRaw !== "string") {
-    throw validationError("Enter a specialty or department.", "specialtyOrDepartment");
+    throw validationError("Select a specialty or department.", "specialtyOrDepartment");
   }
   const specialtyOrDepartment = specialtyOrDepartmentRaw.trim();
   if (
@@ -185,6 +186,14 @@ export function parseDoctorApplicationInput(value: unknown): DoctorApplicationIn
       `Specialty or department must be between 2 and ${MAX_SPECIALTY_LENGTH} characters long.`,
       "specialtyOrDepartment",
     );
+  }
+
+  const activeDepartments = await findActiveDepartments();
+  const matched = activeDepartments.find(
+    (department) => department.name.trim().toLowerCase() === specialtyOrDepartment.toLowerCase(),
+  );
+  if (!matched) {
+    throw validationError("Select a department from the active departments list.", "specialtyOrDepartment");
   }
 
   const medicalLicenseRaw = input.medicalLicense;
@@ -201,7 +210,7 @@ export function parseDoctorApplicationInput(value: unknown): DoctorApplicationIn
 
   return {
     professionalName,
-    specialtyOrDepartment,
+    specialtyOrDepartment: matched.name,
     medicalLicense,
     qualifications: parseQualifications(input.qualifications),
     experience: parseExperience(input.experience),
@@ -231,9 +240,9 @@ export function parseRejectFeedback(value: unknown): string {
   return feedback;
 }
 
-export const validateDoctorApplicationInput: RequestHandler = (req, res, next) => {
+export const validateDoctorApplicationInput: RequestHandler = async (req, res, next) => {
   try {
-    res.locals.validatedBody = parseDoctorApplicationInput(req.body);
+    res.locals.validatedBody = await parseDoctorApplicationInput(req.body);
     next();
   } catch (error) {
     next(error);

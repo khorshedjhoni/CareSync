@@ -97,6 +97,8 @@ export function DoctorVerificationWorkspace() {
 
   const [application, setApplication] = useState<DoctorApplication | null>(null);
   const [documents, setDocuments] = useState<LicenseDocument[]>([]);
+  const [departments, setDepartments] = useState<Array<{ id: string; name: string; active: boolean }>>([]);
+  const [departmentsError, setDepartmentsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -135,17 +137,29 @@ export function DoctorVerificationWorkspace() {
   }, []);
 
   const fetchWorkspace = useCallback(async () => {
-    const [applicationData, documentData] = await Promise.all([
+    const [applicationData, documentData, departmentData] = await Promise.all([
       apiRequest<{ application: DoctorApplication | null }>(
         "/api/doctor/application",
       ),
       apiRequest<{ documents: LicenseDocument[] }>(
         "/api/doctor/application/documents",
       ),
+      apiRequest<{ departments: Array<{ id: string; name: string; active: boolean }> }>(
+        "/api/departments",
+      )
+        .then((data) => {
+          setDepartmentsError(null);
+          return data;
+        })
+        .catch((error: unknown) => {
+          setDepartmentsError(getApiErrorMessage(error, "Could not load departments."));
+          return { departments: [] as Array<{ id: string; name: string; active: boolean }> };
+        }),
     ]);
     return {
       application: applicationData.application,
       documents: documentData.documents,
+      departments: departmentData.departments.filter((d) => d.active),
     };
   }, []);
 
@@ -156,6 +170,7 @@ export function DoctorVerificationWorkspace() {
       const data = await fetchWorkspace();
       setApplication(data.application);
       setDocuments(data.documents);
+      setDepartments(data.departments);
       applyDetails(data.application);
     } catch (error) {
       setLoadError(
@@ -242,7 +257,7 @@ export function DoctorVerificationWorkspace() {
         "Enter the professional name shown on your license.";
     }
     if (specialtyOrDepartment.trim().length < 2) {
-      errors.specialtyOrDepartment = "Enter your specialty or department.";
+      errors.specialtyOrDepartment = "Select your specialty or department.";
     }
     if (medicalLicense.trim().length < 1) {
       errors.medicalLicense = "Enter your medical license information.";
@@ -665,13 +680,10 @@ export function DoctorVerificationWorkspace() {
                 >
                   Specialty or department
                 </label>
-                <Input
+                <select
                   id="specialty-department"
                   name="specialtyOrDepartment"
-                  type="text"
-                  placeholder="e.g. Cardiology"
                   required
-                  maxLength={100}
                   value={specialtyOrDepartment}
                   disabled={!editable}
                   onChange={(event) => {
@@ -680,7 +692,22 @@ export function DoctorVerificationWorkspace() {
                     clearFieldError("specialtyOrDepartment");
                   }}
                   aria-invalid={Boolean(fieldErrors.specialtyOrDepartment)}
-                />
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <option value="">Select a department</option>
+                  {specialtyOrDepartment &&
+                  !departments.some((d) => d.name.toLowerCase() === specialtyOrDepartment.trim().toLowerCase()) ? (
+                    <option value={specialtyOrDepartment}>{specialtyOrDepartment} (current value)</option>
+                  ) : null}
+                  {departments.map((department) => (
+                    <option key={department.id} value={department.name}>
+                      {department.name}
+                    </option>
+                  ))}
+                </select>
+                {departmentsError ? (
+                  <p className="text-sm leading-6 text-muted-foreground">{departmentsError}</p>
+                ) : null}
                 {fieldErrors.specialtyOrDepartment && (
                   <p className="text-sm leading-6 text-destructive">
                     {fieldErrors.specialtyOrDepartment}
