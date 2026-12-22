@@ -266,3 +266,13 @@ export async function updateAppointmentById(
     options,
   );
 }
+
+
+export async function listAppointmentsForAdmin(options: { skip: number; limit: number }): Promise<{ items: AppointmentRecord[]; total: number }> {
+  const collection = await appointmentsCollection();
+  const [items, total] = await Promise.all([
+    collection.find({}).sort({ createdAt: -1 }).skip(options.skip).limit(options.limit).toArray(),
+    collection.countDocuments({}),
+  ]);
+  return { items, total };
+}

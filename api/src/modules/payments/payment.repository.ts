@@ -133,3 +133,13 @@ export async function findPaymentAttemptsByPatientId(
     .limit(200)
     .toArray();
 }
+
+
+export async function listPaymentAttemptsForAdmin(options: { skip: number; limit: number }): Promise<{ items: PaymentAttemptRecord[]; total: number }> {
+  const collection = await paymentsCollection();
+  const [items, total] = await Promise.all([
+    collection.find({}).sort({ createdAt: -1 }).skip(options.skip).limit(options.limit).toArray(),
+    collection.countDocuments({}),
+  ]);
+  return { items, total };
+}

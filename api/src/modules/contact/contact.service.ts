@@ -1,4 +1,4 @@
-import type { SupportTicketDocument } from "./contact.repository.js";
+﻿import type { SupportTicketDocument } from "./contact.repository.js";
 import { insertSupportTicket } from "./contact.repository.js";
 import type { ContactInput } from "./contact.validation.js";
 
@@ -8,7 +8,7 @@ export type PublicSupportTicket = {
   email: string;
   subject: string;
   message: string;
-  status: "Open";
+  status: "Open" | "In Progress" | "Resolved" | "Closed";
   createdAt: string;
 };
 
@@ -42,3 +42,4 @@ export function toPublicSupportTicket(
     createdAt: ticket.createdAt.toISOString(),
   };
 }
+

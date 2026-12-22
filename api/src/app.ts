@@ -19,6 +19,10 @@ import { paymentsRouter, stripeWebhookRouter } from "./modules/payments/payment.
 import { taxonomyRouter } from "./modules/taxonomy/taxonomy.routes.js";
 import { adminAnalyticsRouter, analyticsRouter } from "./modules/analytics/analytics.routes.js";
 import { adminUsersRouter } from "./modules/admin/admin-users.routes.js";
+import { adminAuditRouter } from "./modules/admin/admin-audit.routes.js";
+import { adminTicketsRouter } from "./modules/admin/admin-tickets.routes.js";
+import { adminTaxonomyRouter } from "./modules/admin/admin-taxonomy.routes.js";
+import { adminOperationsRouter } from "./modules/admin/admin-operations.routes.js";
 
 const defaultJsonParser = express.json({ limit: "1mb" });
 
@@ -80,6 +84,10 @@ export function createApp(): express.Express {
   app.use("/api/admin", doctorVerificationAdminRouter);
   app.use("/api/admin", adminAnalyticsRouter);
   app.use("/api/admin", adminUsersRouter);
+  app.use("/api/admin", adminOperationsRouter);
+  app.use("/api/admin", adminTicketsRouter);
+  app.use("/api/admin", adminTaxonomyRouter);
+  app.use("/api/admin", adminAuditRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
