@@ -10,6 +10,8 @@ import { SCHEDULE_VERSIONS_COLLECTION } from "../modules/slots/schedule.reposito
 import { SLOTS_COLLECTION } from "../modules/slots/slot.repository.js";
 import { USERS_COLLECTION } from "../modules/users/users.repository.js";
 import type { UserDocument } from "../modules/users/user.types.js";
+import { CONSULTATION_NOTES_COLLECTION, PRESCRIPTIONS_COLLECTION } from "../modules/clinical/clinical.repository.js";
+import { REVIEWS_COLLECTION } from "../modules/reviews/review.repository.js";
 
 export async function ensureUsersIndexes(database: Db): Promise<void> {
   await database.collection<UserDocument>(USERS_COLLECTION).createIndexes([
@@ -192,6 +194,25 @@ export async function ensurePaymentIndexes(database: Db): Promise<void> {
   ]);
 }
 
+export async function ensureClinicalIndexes(database: Db): Promise<void> {
+  await database.collection(CONSULTATION_NOTES_COLLECTION).createIndexes([
+    { key: { appointmentId: 1 }, name: "consultation_notes_appointment_unique", unique: true },
+    { key: { doctorId: 1, updatedAt: -1 }, name: "consultation_notes_doctor_updated" },
+  ]);
+  await database.collection(PRESCRIPTIONS_COLLECTION).createIndexes([
+    { key: { appointmentId: 1 }, name: "prescriptions_appointment_unique", unique: true },
+    { key: { doctorId: 1, updatedAt: -1 }, name: "prescriptions_doctor_updated" },
+  ]);
+}
+
+export async function ensureReviewIndexes(database: Db): Promise<void> {
+  await database.collection(REVIEWS_COLLECTION).createIndexes([
+    { key: { appointmentId: 1 }, name: "reviews_appointment_unique", unique: true },
+    { key: { doctorId: 1, createdAt: -1 }, name: "reviews_doctor_created" },
+    { key: { patientId: 1, createdAt: -1 }, name: "reviews_patient_created" },
+  ]);
+}
+
 export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureUsersIndexes(database);
   await ensureRateLimitIndexes(database);
@@ -202,4 +223,6 @@ export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureSlotIndexes(database);
   await ensureAppointmentIndexes(database);
   await ensurePaymentIndexes(database);
+  await ensureClinicalIndexes(database);
+  await ensureReviewIndexes(database);
 }

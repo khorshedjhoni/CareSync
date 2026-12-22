@@ -5,6 +5,8 @@ import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { protectCookieMutations } from "./middleware/origin.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { appointmentsRouter, doctorQueueRouter } from "./modules/appointments/appointment.routes.js";
+import { clinicalRouter } from "./modules/clinical/clinical.routes.js";
+import { appointmentReviewsRouter, doctorFeedbackRouter } from "./modules/reviews/review.routes.js";
 import { googleOAuthRouter } from "./modules/google-oauth/google-oauth.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { contactRouter } from "./modules/contact/contact.routes.js";
@@ -65,7 +67,10 @@ export function createApp(): express.Express {
   app.use("/api/public/config", publicConfigRouter);
   app.use("/api/doctor", doctorVerificationRouter);
   app.use("/api/doctor", doctorQueueRouter);
+  app.use("/api/doctor", doctorFeedbackRouter);
   app.use("/api/slots", slotsRouter);
+  app.use("/api/appointments", clinicalRouter);
+  app.use("/api/appointments", appointmentReviewsRouter);
   app.use("/api/appointments", appointmentsRouter);
   app.use("/api/payments", paymentsRouter);
   app.use("/api/doctors", publicDoctorSlotsRouter);
@@ -80,3 +85,5 @@ export function createApp(): express.Express {
 const app = createApp();
 
 export default app;
+
+
