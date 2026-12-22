@@ -14,12 +14,31 @@ type LoginPageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
+function sanitizeNextPath(
+  value: string | string[] | undefined,
+): string {
+  if (typeof value !== "string") {
+    return "/";
+  }
+
+  if (!value.startsWith("/") || value.startsWith("//")) {
+    return "/";
+  }
+
+  if (value.startsWith("/login")) {
+    return "/";
+  }
+
+  return value;
+}
+
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const rawOAuthError = params.oauthError;
   const oauthErrorMessage = getOAuthErrorMessage(
     typeof rawOAuthError === "string" ? rawOAuthError : null,
   );
+  const redirectTo = sanitizeNextPath(params.next);
 
   return (
     <AuthShell
@@ -33,7 +52,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         "Sign-in attempts are limited to help protect your account.",
       ]}
     >
-      <LoginForm oauthErrorMessage={oauthErrorMessage} />
+      <LoginForm
+        oauthErrorMessage={oauthErrorMessage}
+        redirectTo={redirectTo}
+      />
     </AuthShell>
   );
 }

@@ -19,9 +19,13 @@ import {
 
 type LoginFormProps = {
   oauthErrorMessage?: string | null;
+  redirectTo?: string;
 };
 
-export function LoginForm({ oauthErrorMessage = null }: LoginFormProps) {
+export function LoginForm({
+  oauthErrorMessage = null,
+  redirectTo = "/",
+}: LoginFormProps) {
   const { login, status } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -32,9 +36,9 @@ export function LoginForm({ oauthErrorMessage = null }: LoginFormProps) {
 
   useEffect(() => {
     if (status === "authenticated") {
-      router.replace("/");
+      router.replace(redirectTo);
     }
-  }, [status, router]);
+  }, [status, router, redirectTo]);
 
   function clearFieldError(field: string) {
     setFieldErrors((current) => {
@@ -72,7 +76,7 @@ export function LoginForm({ oauthErrorMessage = null }: LoginFormProps) {
     try {
       const user = await login({ email: email.trim(), password });
       toast.success(`Welcome back, ${user.name}.`);
-      router.replace("/");
+      router.replace(redirectTo);
     } catch (error) {
       const message = getApiErrorMessage(
         error,
@@ -100,7 +104,7 @@ export function LoginForm({ oauthErrorMessage = null }: LoginFormProps) {
           You&apos;re already signed in.
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Taking you back to the home page.
+          Taking you to your requested page.
         </p>
       </div>
     );
@@ -133,7 +137,7 @@ export function LoginForm({ oauthErrorMessage = null }: LoginFormProps) {
           </div>
         )}
 
-        <GoogleSignInButton />
+        <GoogleSignInButton returnTo={redirectTo} />
         <AuthDivider label="or sign in with email" />
       </div>
 

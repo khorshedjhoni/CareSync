@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   BadgeCheck,
   CalendarClock,
+  CalendarPlus,
   Clock,
   Loader2,
   MapPin,
@@ -12,6 +13,7 @@ import {
   Video,
 } from "lucide-react";
 
+import { BookingDialog } from "@/components/doctors/booking-dialog";
 import { Button } from "@/components/ui/button";
 import { ApiError, apiRequest, getApiErrorMessage } from "@/lib/api";
 import {
@@ -75,6 +77,7 @@ export function PublicDoctorAvailability({ doctorId }: { doctorId: string }) {
     useState<PublicDoctorAvailability | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<AvailabilityError | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<PublicSlot | null>(null);
 
   const fetchAvailability = useCallback(async () => {
     return apiRequest<PublicDoctorAvailability>(
@@ -120,6 +123,15 @@ export function PublicDoctorAvailability({ doctorId }: { doctorId: string }) {
       setError(classifyAvailabilityError(caught));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function refreshAvailability() {
+    try {
+      setAvailability(await fetchAvailability());
+      setError(null);
+    } catch (caught) {
+      setError(classifyAvailabilityError(caught));
     }
   }
 
@@ -383,6 +395,18 @@ export function PublicDoctorAvailability({ doctorId }: { doctorId: string }) {
                             </dd>
                           </div>
                         </dl>
+
+                        <div className="mt-auto border-t border-border pt-4">
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="w-full"
+                            onClick={() => setSelectedSlot(slot)}
+                          >
+                            <CalendarPlus aria-hidden="true" />
+                            Book appointment
+                          </Button>
+                        </div>
                       </article>
                     ))}
                   </div>
@@ -404,6 +428,21 @@ export function PublicDoctorAvailability({ doctorId }: { doctorId: string }) {
           .
         </p>
       </section>
+
+      {selectedSlot && (
+        <BookingDialog
+          key={selectedSlot.id}
+          doctor={doctor}
+          slot={selectedSlot}
+          onClose={() => setSelectedSlot(null)}
+          onBooked={() => {
+            void refreshAvailability();
+          }}
+          onRefresh={() => {
+            void refreshAvailability();
+          }}
+        />
+      )}
     </div>
   );
 }
