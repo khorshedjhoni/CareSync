@@ -130,3 +130,21 @@ export async function clearActiveSlotForCancelledAppointment(
     { session },
   );
 }
+
+export async function updateAppointmentById(
+  appointmentId: ObjectId,
+  updates: Partial<AppointmentRecord>,
+  session?: ClientSession,
+): Promise<AppointmentRecord | null> {
+  const collection = await appointmentsCollection();
+  const options = {
+    returnDocument: "after" as const,
+    ...(session ? { session } : {}),
+  };
+
+  return collection.findOneAndUpdate(
+    { _id: appointmentId },
+    { $set: updates },
+    options,
+  );
+}

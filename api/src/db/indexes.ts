@@ -1,6 +1,7 @@
 import type { Db } from "mongodb";
 
 import { APPOINTMENTS_COLLECTION } from "../modules/appointments/appointment.repository.js";
+import { PAYMENTS_COLLECTION } from "../modules/payments/payment.repository.js";
 import { SUPPORT_TICKETS_COLLECTION } from "../modules/contact/contact.repository.js";
 import { LICENSE_DOCUMENTS_COLLECTION } from "../modules/doctor-verification/doctor-verification.repository.js";
 import { CONDITIONS_COLLECTION, DEPARTMENTS_COLLECTION } from "../modules/taxonomy/taxonomy.repository.js";
@@ -164,6 +165,33 @@ export async function ensureAppointmentIndexes(database: Db): Promise<void> {
   ]);
 }
 
+export async function ensurePaymentIndexes(database: Db): Promise<void> {
+  await database.collection(PAYMENTS_COLLECTION).createIndexes([
+    {
+      key: { appointmentId: 1, createdAt: -1 },
+      name: "payments_appointment_created",
+    },
+    {
+      key: { stripeSessionId: 1 },
+      name: "payments_stripe_session_unique",
+      unique: true,
+      sparse: true,
+    },
+    {
+      key: { reservationId: 1 },
+      name: "payments_reservation",
+    },
+    {
+      key: { slotId: 1 },
+      name: "payments_slot",
+    },
+    {
+      key: { status: 1, updatedAt: -1 },
+      name: "payments_status_updated",
+    },
+  ]);
+}
+
 export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureUsersIndexes(database);
   await ensureRateLimitIndexes(database);
@@ -173,4 +201,5 @@ export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureDoctorVerificationIndexes(database);
   await ensureSlotIndexes(database);
   await ensureAppointmentIndexes(database);
+  await ensurePaymentIndexes(database);
 }

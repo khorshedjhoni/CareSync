@@ -13,6 +13,7 @@ import { profileRouter } from "./modules/profile/profile.routes.js";
 import { doctorVerificationAdminRouter } from "./modules/doctor-verification/doctor-verification.admin.routes.js";
 import { doctorVerificationRouter } from "./modules/doctor-verification/doctor-verification.routes.js";
 import { publicDoctorSlotsRouter, slotsRouter } from "./modules/slots/slot.routes.js";
+import { paymentsRouter, stripeWebhookRouter } from "./modules/payments/payment.routes.js";
 import { taxonomyRouter } from "./modules/taxonomy/taxonomy.routes.js";
 
 const defaultJsonParser = express.json({ limit: "1mb" });
@@ -38,8 +39,22 @@ export function createApp(): express.Express {
       return;
     }
 
+    if (
+      req.method === "POST" &&
+      (req.path === "/api/webhooks/stripe" || req.path === "/api/webhooks/stripe/")
+    ) {
+      next();
+      return;
+    }
+
     defaultJsonParser(req, res, next);
   });
+
+  app.post(
+    "/api/webhooks/stripe",
+    express.raw({ type: "application/json", limit: "1mb" }),
+    stripeWebhookRouter,
+  );
 
   app.use("/api/health", healthRouter);
   app.use("/api/auth/google", googleOAuthRouter);
@@ -51,6 +66,7 @@ export function createApp(): express.Express {
   app.use("/api/doctor", doctorVerificationRouter);
   app.use("/api/slots", slotsRouter);
   app.use("/api/appointments", appointmentsRouter);
+  app.use("/api/payments", paymentsRouter);
   app.use("/api/doctors", publicDoctorSlotsRouter);
   app.use("/api/admin", doctorVerificationAdminRouter);
 

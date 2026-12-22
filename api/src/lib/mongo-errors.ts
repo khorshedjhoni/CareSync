@@ -2,10 +2,15 @@ type MongoErrorLike = {
   code?: unknown;
 };
 
-export function isDuplicateKeyError(error: unknown): boolean {
+export function getErrorCode(error: unknown): number | null {
   if (typeof error !== "object" || error === null) {
-    return false;
+    return null;
   }
 
-  return (error as MongoErrorLike).code === 11000;
+  const code = (error as MongoErrorLike).code;
+  return typeof code === "number" ? code : null;
+}
+
+export function isDuplicateKeyError(error: unknown): boolean {
+  return getErrorCode(error) === 11000;
 }

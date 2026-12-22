@@ -23,6 +23,9 @@ async function setupDatabase(): Promise<void> {
   const appointmentIndexes = await database
     .collection("appointments")
     .indexes();
+  const paymentIndexes = await database
+    .collection("payments")
+    .indexes();
 
   const taxonomy = await seedDefaultTaxonomy();
 
@@ -41,6 +44,9 @@ async function setupDatabase(): Promise<void> {
   );
   console.log(
     `Appointment indexes: ${appointmentIndexes.map((index) => index.name ?? "(unnamed)").join(", ")}`,
+  );
+  console.log(
+    `Payment indexes: ${paymentIndexes.map((index) => index.name ?? "(unnamed)").join(", ")}`,
   );
   console.log(
     `Taxonomy: ${taxonomy.departments} departments and ${taxonomy.conditions} conditions seeded.`,

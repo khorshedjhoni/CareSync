@@ -41,6 +41,8 @@ export const env = Object.freeze({
   googleOAuthRedirectUri:
     process.env.GOOGLE_OAUTH_REDIRECT_URI?.trim() || undefined,
   imgbbApiKey: process.env.IMGBB_API_KEY?.trim() || undefined,
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY?.trim() || undefined,
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET?.trim() || undefined,
   publicContactEmail: process.env.PUBLIC_CONTACT_EMAIL?.trim() || undefined,
   publicContactPhone: process.env.PUBLIC_CONTACT_PHONE?.trim() || undefined,
   publicContactAddress: process.env.PUBLIC_CONTACT_ADDRESS?.trim() || undefined,
@@ -54,4 +56,12 @@ export function isProduction(): boolean {
 
 export function isDatabaseConfigured(): boolean {
   return Boolean(env.mongoUri);
+}
+
+export function isStripeConfigured(): boolean {
+  return Boolean(env.stripeSecretKey);
+}
+
+export function isStripeWebhookConfigured(): boolean {
+  return Boolean(env.stripeSecretKey && env.stripeWebhookSecret);
 }
