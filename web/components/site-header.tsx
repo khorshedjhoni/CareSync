@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowUpRight, Loader2, LogOut, Menu, UserRound } from "lucide-react";
+import { ArrowUpRight, LayoutDashboard, Loader2, LogOut, Menu, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
@@ -190,11 +190,33 @@ export function SiteHeader() {
                       </p>
                     </div>
                   </div>
+                  {user.role !== "PATIENT" && (
+                    <SheetClose asChild>
+                      <Button
+                        asChild
+                        variant="outline"
+                        className="mt-4 w-full bg-background/70"
+                      >
+                        <Link
+                          href={
+                            user.role === "ADMIN"
+                              ? "/dashboard/admin"
+                              : "/dashboard/operator"
+                          }
+                        >
+                          <LayoutDashboard aria-hidden="true" />
+                          {user.role === "ADMIN"
+                            ? "Admin dashboard"
+                            : "Doctor dashboard"}
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                  )}
                   <SheetClose asChild>
                     <Button
                       asChild
                       variant="outline"
-                      className="mt-4 w-full bg-background/70"
+                      className="mt-2 w-full bg-background/70"
                     >
                       <Link href="/profile">
                         <UserRound aria-hidden="true" />

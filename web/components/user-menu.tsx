@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Loader2, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Loader2, LogOut, UserRound } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -21,6 +21,13 @@ type UserMenuProps = {
 };
 
 export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
+  const dashboard =
+    user.role === "ADMIN"
+      ? { href: "/dashboard/admin", label: "Admin dashboard" }
+      : user.role === "DOCTOR"
+        ? { href: "/dashboard/operator", label: "Doctor dashboard" }
+        : null;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -63,6 +70,14 @@ export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {dashboard && (
+          <DropdownMenuItem asChild>
+            <Link href={dashboard.href}>
+              <LayoutDashboard aria-hidden="true" />
+              {dashboard.label}
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem asChild>
           <Link href="/profile">
             <UserRound aria-hidden="true" />
