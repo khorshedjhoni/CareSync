@@ -14,6 +14,15 @@ import * as slotRepository from "../slots/slot.repository.js";
 import type { SlotRecord } from "../slots/slot.types.js";
 import * as appointmentRepository from "./appointment.repository.js";
 import { releaseExpiredHolds } from "./appointment.cleanup.js";
+import * as paymentRepository from "../payments/payment.repository.js";
+import {
+  expireCheckoutSession,
+  isCheckoutSessionExpired,
+  isCheckoutSessionOpen,
+  isCheckoutSessionPaid,
+  retrieveCheckoutSession,
+} from "../payments/stripe.js";
+import { isStripeConfigured } from "../../config/env.js";
 import type {
   AppointmentRecord,
   AppointmentView,
@@ -304,4 +313,271 @@ export async function getAppointmentForViewer(
   }
 
   return toAppointmentView(record);
+}
+
+export async function listMyAppointments(
+  viewer: AuthenticatedUser,
+): Promise<AppointmentView[]> {
+  if (viewer.role !== "PATIENT") {
+    throw new AppError(
+      403,
+      "FORBIDDEN",
+      "Only patient accounts can view this appointment list.",
+    );
+  }
+
+  await releaseExpiredHolds();
+  const records = await appointmentRepository.findAppointmentsByPatientId(
+    viewer.id,
+  );
+  return records.map(toAppointmentView);
+}
+
+function canCancelWithoutStripeSession(
+  attempt: {
+    status: string;
+    reconciliationState: string;
+    sessionCreationStartedAt: Date | null;
+    stripeSessionId: string | null;
+  } | null,
+): boolean {
+  if (!attempt) {
+    return true;
+  }
+
+  if (attempt.stripeSessionId) {
+    return false;
+  }
+
+  // No Stripe session ID. If creation never started, no payment outcome exists.
+  if (!attempt.sessionCreationStartedAt) {
+    return true;
+  }
+
+  // Creation started but no session ID persisted: outcome is uncertain.
+  return false;
+}
+
+export async function cancelMyPendingAppointment(
+  viewer: AuthenticatedUser,
+  appointmentId: ObjectId,
+): Promise<AppointmentView> {
+  if (viewer.role !== "PATIENT") {
+    throw new AppError(
+      403,
+      "FORBIDDEN",
+      "Only patient accounts can cancel appointments.",
+    );
+  }
+
+  await releaseExpiredHolds();
+
+  const appointment = await appointmentRepository.findAppointmentById(appointmentId);
+  if (!appointment) {
+    throw new AppError(404, "NOT_FOUND", "This appointment does not exist.");
+  }
+
+  if (!appointment.patientId.equals(viewer.id)) {
+    throw new AppError(
+      403,
+      "FORBIDDEN",
+      "You do not have permission to cancel this appointment.",
+    );
+  }
+
+  if (appointment.status !== "Pending") {
+    throw new AppError(
+      409,
+      "APPOINTMENT_NOT_CANCELLABLE",
+      "Only pending appointments can be cancelled.",
+    );
+  }
+
+  if (appointment.paymentStatus === "Paid") {
+    throw new AppError(
+      409,
+      "APPOINTMENT_NOT_CANCELLABLE",
+      "Paid appointments cannot be cancelled through this action.",
+    );
+  }
+
+  const latestAttempt =
+    await paymentRepository.findLatestPaymentAttemptForAppointment(appointmentId);
+
+  if (latestAttempt && latestAttempt.reservationId !== appointment.reservationId) {
+    // Stale attempt record does not belong to this reservation.
+    // Fall through only if it does not indicate a Stripe session; otherwise block.
+    if (latestAttempt.stripeSessionId) {
+      throw new AppError(
+        409,
+        "PAYMENT_REQUIRES_REVIEW",
+        "This appointment has a payment record that does not match the reservation. Manual review is required.",
+      );
+    }
+  }
+
+  const attempt =
+    latestAttempt && latestAttempt.reservationId === appointment.reservationId
+      ? latestAttempt
+      : null;
+
+  if (attempt?.status === "succeeded") {
+    throw new AppError(
+      409,
+      "APPOINTMENT_NOT_CANCELLABLE",
+      "This appointment has a successful payment and cannot be cancelled.",
+    );
+  }
+
+  if (attempt?.status === "uncertain" || attempt?.reconciliationState === "manual_review") {
+    throw new AppError(
+      409,
+      "PAYMENT_REQUIRES_REVIEW",
+      "This payment needs manual review before the appointment can be cancelled.",
+    );
+  }
+
+  if (attempt?.stripeSessionId) {
+    if (!isStripeConfigured()) {
+      throw new AppError(
+        503,
+        "STRIPE_NOT_CONFIGURED",
+        "Stripe is not configured, so the payment outcome cannot be verified safely.",
+      );
+    }
+
+    let stripeSession = await retrieveCheckoutSession(attempt.stripeSessionId);
+
+    if (isCheckoutSessionPaid(stripeSession)) {
+      await paymentRepository.updatePaymentAttemptById(attempt._id, {
+        status: "succeeded",
+        reconciliationState: "manual_review",
+        stripePaymentStatus: stripeSession.payment_status,
+        stripeSessionStatus: stripeSession.status,
+        manualReviewReason:
+          "Stripe reports payment as paid during cancellation. Manual review is required.",
+        updatedAt: new Date(),
+      });
+      throw new AppError(
+        409,
+        "APPOINTMENT_NOT_CANCELLABLE",
+        "Stripe reports this appointment as paid. It cannot be cancelled.",
+      );
+    }
+
+    if (isCheckoutSessionOpen(stripeSession)) {
+      try {
+        await expireCheckoutSession(attempt.stripeSessionId);
+        stripeSession = await retrieveCheckoutSession(attempt.stripeSessionId);
+      } catch {
+        await paymentRepository.updatePaymentAttemptById(attempt._id, {
+          status: "uncertain",
+          reconciliationState: "manual_review",
+          manualReviewReason:
+            "Could not verify Stripe Checkout Session expiration during cancellation. Manual review is required.",
+          updatedAt: new Date(),
+        });
+        throw new AppError(
+          409,
+          "PAYMENT_REQUIRES_REVIEW",
+          "The payment outcome could not be verified safely. The appointment was not cancelled.",
+        );
+      }
+    }
+
+    if (isCheckoutSessionPaid(stripeSession)) {
+      throw new AppError(
+        409,
+        "APPOINTMENT_NOT_CANCELLABLE",
+        "Stripe reports this appointment as paid. It cannot be cancelled.",
+      );
+    }
+
+    if (!isCheckoutSessionExpired(stripeSession)) {
+      await paymentRepository.updatePaymentAttemptById(attempt._id, {
+        status: "uncertain",
+        reconciliationState: "manual_review",
+        manualReviewReason:
+          "Stripe session is not safely expired/unpaid. Manual review is required before cancellation.",
+        stripePaymentStatus: stripeSession.payment_status,
+        stripeSessionStatus: stripeSession.status ?? null,
+        updatedAt: new Date(),
+      });
+      throw new AppError(
+        409,
+        "PAYMENT_REQUIRES_REVIEW",
+        "The payment outcome could not be verified as unpaid. The appointment was not cancelled.",
+      );
+    }
+
+    // Expired and unpaid according to Stripe.
+    await paymentRepository.updatePaymentAttemptById(attempt._id, {
+      status: "expired",
+      reconciliationState: "verified",
+      stripePaymentStatus: stripeSession.payment_status,
+      stripeSessionStatus: stripeSession.status,
+      expiredAt: attempt.expiredAt ?? new Date(),
+      lastReconciledAt: new Date(),
+      updatedAt: new Date(),
+      failureReason: "Stripe Checkout Session expired before payment completed.",
+      manualReviewReason: null,
+    });
+  } else if (!canCancelWithoutStripeSession(attempt)) {
+    await paymentRepository.updatePaymentAttemptById(attempt!._id, {
+      status: "uncertain",
+      reconciliationState: "manual_review",
+      manualReviewReason:
+        "Checkout creation started but no Stripe session ID was stored. Manual review is required before cancellation.",
+      updatedAt: new Date(),
+    });
+    throw new AppError(
+      409,
+      "PAYMENT_REQUIRES_REVIEW",
+      "The payment outcome is uncertain. The appointment was not cancelled.",
+    );
+  }
+
+  // Re-load and cancel conditionally (ownership + Pending + Unpaid).
+  const fresh = await appointmentRepository.findAppointmentById(appointmentId);
+  if (!fresh) {
+    throw new AppError(404, "NOT_FOUND", "This appointment does not exist.");
+  }
+  if (!fresh.patientId.equals(viewer.id)) {
+    throw new AppError(403, "FORBIDDEN", "You do not have permission to cancel this appointment.");
+  }
+  if (fresh.status !== "Pending" || fresh.paymentStatus !== "Unpaid") {
+    throw new AppError(
+      409,
+      "APPOINTMENT_NOT_CANCELLABLE",
+      "Only pending unpaid appointments can be cancelled.",
+    );
+  }
+
+  const now = new Date();
+  const cancelled = await appointmentRepository.cancelPendingAppointmentByPatient(
+    fresh._id,
+    viewer.id,
+    now,
+    "Cancelled by patient before payment.",
+  );
+
+  if (!cancelled) {
+    throw new AppError(
+      409,
+      "APPOINTMENT_NOT_CANCELLABLE",
+      "This appointment could not be cancelled. Refresh and try again.",
+    );
+  }
+
+  await slotRepository.releaseHeldSlotByReservation(
+    cancelled.slotId,
+    cancelled._id,
+    cancelled.reservationId,
+    now,
+  );
+
+  // Return the freshest view (slot release is best-effort after conditional cancel).
+  const finalRecord =
+    (await appointmentRepository.findAppointmentById(cancelled._id)) ?? cancelled;
+  return toAppointmentView(finalRecord);
 }

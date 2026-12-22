@@ -101,3 +101,20 @@ export type PaymentStatusView = {
   payment: PaymentAttemptView | null;
   message: string;
 };
+
+export type PaymentHistoryItem = {
+  payment: PaymentAttemptView;
+  appointment: {
+    id: string;
+    status: "Pending" | "Confirmed" | "In-Progress" | "Completed" | "Cancelled";
+    paymentStatus: "Paid" | "Unpaid";
+    doctorProfessionalName: string;
+    specialtyOrDepartment: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    mode: "In-Person" | "Online";
+    feeMinor: number;
+    currency: "BDT";
+  } | null;
+};

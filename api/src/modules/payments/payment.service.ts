@@ -1,4 +1,6 @@
-import { createHash } from "node:crypto";
+﻿import { createHash } from "node:crypto";
+
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 import { ObjectId, type ClientSession } from "mongodb";
 import type Stripe from "stripe";
@@ -18,6 +20,7 @@ import type {
   CheckoutStartResult,
   PaymentAttemptRecord,
   PaymentAttemptView,
+  PaymentHistoryItem,
   PaymentStatusView,
 } from "./payment.types.js";
 import {
@@ -964,5 +967,152 @@ export async function expireStaleCheckoutAttempt(
       "Could not safely confirm Stripe expiration state. Manual review is required.",
     );
   }
+}
+
+
+export async function listMyPaymentHistory(
+  viewer: AuthenticatedUser,
+): Promise<PaymentHistoryItem[]> {
+  if (viewer.role !== "PATIENT") {
+    throw new AppError(403, "FORBIDDEN", "Only patient accounts can view payment history.");
+  }
+
+  await releaseExpiredHolds();
+  const attempts = await paymentRepository.findPaymentAttemptsByPatientId(viewer.id);
+  const appointmentIds = [...new Set(attempts.map((a) => a.appointmentId.toHexString()))]
+    .map((id) => new ObjectId(id));
+
+  const appointments = await Promise.all(
+    appointmentIds.map((id) => appointmentRepository.findAppointmentById(id)),
+  );
+  const appointmentMap = new Map(
+    appointments.filter((a): a is AppointmentRecord => a !== null).map((a) => [a._id.toHexString(), a]),
+  );
+
+  return attempts.map((attempt) => {
+    const appointment = appointmentMap.get(attempt.appointmentId.toHexString()) ?? null;
+    return {
+      payment: toPaymentAttemptView(attempt),
+      appointment: appointment
+        ? {
+            id: appointment._id.toHexString(),
+            status: appointment.status,
+            paymentStatus: appointment.paymentStatus,
+            doctorProfessionalName: appointment.doctorProfessionalName,
+            specialtyOrDepartment: appointment.doctorSpecialtyOrDepartment,
+            date: appointment.date,
+            startTime: appointment.startTime,
+            endTime: appointment.endTime,
+            mode: appointment.mode,
+            feeMinor: appointment.feeMinor,
+            currency: appointment.currency,
+          }
+        : null,
+    };
+  });
+}
+
+function formatMoney(minor: number, currency: string): string {
+  return `${currency} ${(minor / 100).toFixed(2)}`;
+}
+
+export async function getPaymentReceiptPdf(
+  viewer: AuthenticatedUser,
+  paymentAttemptId: ObjectId,
+): Promise<{ filename: string; bytes: Uint8Array }> {
+  if (viewer.role !== "PATIENT") {
+    throw new AppError(403, "FORBIDDEN", "Only patient accounts can download payment receipts.");
+  }
+
+  const attempt = await paymentRepository.findPaymentAttemptById(paymentAttemptId);
+  if (!attempt) {
+    throw new AppError(404, "NOT_FOUND", "This payment record was not found.");
+  }
+
+  if (!attempt.patientId.equals(viewer.id)) {
+    throw new AppError(403, "FORBIDDEN", "You do not have permission to access this receipt.");
+  }
+
+  const appointment = await appointmentRepository.findAppointmentById(attempt.appointmentId);
+  if (!appointment || !appointment.patientId.equals(viewer.id)) {
+    throw new AppError(403, "FORBIDDEN", "You do not have permission to access this receipt.");
+  }
+
+  // Reconcile before issuing receipt when possible.
+  const reconciled = await reconcilePaymentAttempt(attempt);
+  const freshAppointment =
+    (await appointmentRepository.findAppointmentById(attempt.appointmentId)) ?? appointment;
+
+  if (freshAppointment.paymentStatus !== "Paid" || reconciled.status !== "succeeded") {
+    throw new AppError(
+      409,
+      "RECEIPT_NOT_AVAILABLE",
+      "A receipt is available only after payment has been verified as paid.",
+    );
+  }
+
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([595.28, 841.89]); // A4
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const { height } = page.getSize();
+
+  let y = height - 56;
+  const draw = (text: string, opts?: { bold?: boolean; size?: number; color?: ReturnType<typeof rgb> }) => {
+    const size = opts?.size ?? 11;
+    page.drawText(text, {
+      x: 56,
+      y,
+      size,
+      font: opts?.bold ? bold : font,
+      color: opts?.color ?? rgb(0.12, 0.16, 0.2),
+    });
+    y -= size + 8;
+  };
+
+  draw("CareSync Payment Receipt", { bold: true, size: 20 });
+  y -= 6;
+  draw("This receipt confirms a backend-verified Stripe payment for a CareSync appointment.", { size: 10, color: rgb(0.35, 0.4, 0.45) });
+  y -= 8;
+
+  const line = () => {
+    page.drawLine({ start: { x: 56, y: y + 4 }, end: { x: 539, y: y + 4 }, thickness: 1, color: rgb(0.86, 0.89, 0.91) });
+    y -= 12;
+  };
+
+  line();
+  draw("Receipt details", { bold: true, size: 13 });
+  draw(`Receipt ID: ${reconciled._id.toHexString()}`);
+  draw(`Payment status: ${freshAppointment.paymentStatus}`);
+  draw(`Appointment status: ${freshAppointment.status}`);
+  draw(`Paid at: ${(reconciled.paidAt ?? freshAppointment.confirmedAt ?? freshAppointment.updatedAt).toISOString()}`);
+  y -= 4;
+  line();
+  draw("Patient", { bold: true, size: 13 });
+  draw(`Name: ${freshAppointment.patientName}`);
+  draw(`Appointment ID: ${freshAppointment._id.toHexString()}`);
+  y -= 4;
+  line();
+  draw("Doctor / consultation", { bold: true, size: 13 });
+  draw(`Doctor: ${freshAppointment.doctorProfessionalName}`);
+  draw(`Specialty: ${freshAppointment.doctorSpecialtyOrDepartment}`);
+  draw(`Date: ${freshAppointment.date}`);
+  draw(`Time: ${freshAppointment.startTime} - ${freshAppointment.endTime} (Asia/Dhaka)`);
+  draw(`Mode: ${freshAppointment.mode}`);
+  draw(`Clinic: ${freshAppointment.clinicAffiliation ?? "Not listed"}`);
+  y -= 4;
+  line();
+  draw("Payment", { bold: true, size: 13 });
+  draw(`Amount: ${formatMoney(reconciled.amountMinor, reconciled.currency)}`);
+  draw(`Stripe session: ${reconciled.stripeSessionId ?? "N/A"}`);
+  draw(`Payment reference: ${reconciled.stripePaymentIntentId ?? "N/A"}`);
+  y -= 8;
+  draw("CareSync records this payment as verified only after trusted Stripe reconciliation.", { size: 9, color: rgb(0.35, 0.4, 0.45) });
+
+  const bytes = await pdf.save();
+  return {
+    filename: `caresync-receipt-${reconciled._id.toHexString()}.pdf`,
+    bytes,
+  };
 }
 

@@ -16,4 +16,19 @@ appointmentsRouter.post(
   controller.createAppointmentHandler,
 );
 
+appointmentsRouter.get(
+  "/",
+  requireAuth,
+  requireRole("PATIENT"),
+  controller.listMyAppointmentsHandler,
+);
+
+appointmentsRouter.post(
+  "/:id/cancel",
+  requireTrustedOrigin,
+  requireAuth,
+  requireRole("PATIENT"),
+  controller.cancelAppointmentHandler,
+);
+
 appointmentsRouter.get("/:id", requireAuth, controller.getAppointmentHandler);

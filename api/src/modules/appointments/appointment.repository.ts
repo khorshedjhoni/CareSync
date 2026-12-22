@@ -46,6 +46,16 @@ export async function findAppointmentById(
   return collection.findOne({ _id: appointmentId });
 }
 
+export async function findAppointmentsByPatientId(
+  patientId: ObjectId,
+): Promise<AppointmentRecord[]> {
+  const collection = await appointmentsCollection();
+  return collection
+    .find({ patientId })
+    .sort({ startAt: -1, createdAt: -1 })
+    .toArray();
+}
+
 export async function hasPaymentAttemptForHold(
   hold: {
     appointmentId: ObjectId | null;
@@ -104,6 +114,33 @@ export async function cancelExpiredPendingAppointment(
   );
 
   return result.modifiedCount === 1;
+}
+
+export async function cancelPendingAppointmentByPatient(
+  appointmentId: ObjectId,
+  patientId: ObjectId,
+  now: Date,
+  reason: string,
+): Promise<AppointmentRecord | null> {
+  const collection = await appointmentsCollection();
+  return collection.findOneAndUpdate(
+    {
+      _id: appointmentId,
+      patientId,
+      status: "Pending",
+      paymentStatus: "Unpaid",
+    },
+    {
+      $set: {
+        status: "Cancelled",
+        activeSlotId: null,
+        cancelledAt: now,
+        cancellationReason: reason,
+        updatedAt: now,
+      },
+    },
+    { returnDocument: "after" },
+  );
 }
 
 export async function clearActiveSlotForCancelledAppointment(

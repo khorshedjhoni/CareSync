@@ -36,3 +36,19 @@ export const getAppointmentHandler: RequestHandler = async (req, res) => {
   );
   res.status(200).json({ appointment });
 };
+
+export const listMyAppointmentsHandler: RequestHandler = async (req, res) => {
+  const user = requireUser(req);
+  const appointments = await appointmentService.listMyAppointments(user);
+  res.status(200).json({ appointments });
+};
+
+export const cancelAppointmentHandler: RequestHandler = async (req, res) => {
+  const user = requireUser(req);
+  const appointmentId = parseObjectIdParam(req.params.id);
+  const appointment = await appointmentService.cancelMyPendingAppointment(
+    user,
+    appointmentId,
+  );
+  res.status(200).json({ appointment });
+};

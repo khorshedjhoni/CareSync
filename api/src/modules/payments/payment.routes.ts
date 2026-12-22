@@ -21,5 +21,19 @@ paymentsRouter.get(
   controller.getPaymentStatusHandler,
 );
 
+paymentsRouter.get(
+  "/",
+  requireAuth,
+  requireRole("PATIENT"),
+  controller.listMyPaymentsHandler,
+);
+
+paymentsRouter.get(
+  "/:id/receipt",
+  requireAuth,
+  requireRole("PATIENT"),
+  controller.getReceiptHandler,
+);
+
 export const stripeWebhookRouter: Router = Router();
 stripeWebhookRouter.post("/", controller.stripeWebhookHandler);

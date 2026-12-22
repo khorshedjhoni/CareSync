@@ -122,3 +122,14 @@ export async function findPaymentAttemptsByAppointmentIds(
     .sort({ createdAt: -1 })
     .toArray();
 }
+
+export async function findPaymentAttemptsByPatientId(
+  patientId: ObjectId,
+): Promise<PaymentAttemptRecord[]> {
+  const collection = await paymentsCollection();
+  return collection
+    .find({ patientId })
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .toArray();
+}

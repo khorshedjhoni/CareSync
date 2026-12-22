@@ -153,6 +153,36 @@ export async function releaseExpiredHeldSlot(
   return result.modifiedCount === 1;
 }
 
+export async function releaseHeldSlotByReservation(
+  slotId: ObjectId,
+  appointmentId: ObjectId,
+  reservationId: string,
+  now: Date,
+  session?: ClientSession,
+): Promise<boolean> {
+  const collection = await slotsCollection();
+  const result = await collection.updateOne(
+    {
+      _id: slotId,
+      status: "held",
+      reservationId,
+      appointmentId,
+    },
+    {
+      $set: {
+        status: "available",
+        reservationId: null,
+        appointmentId: null,
+        holdExpiresAt: null,
+        updatedAt: now,
+      },
+    },
+    session ? { session } : undefined,
+  );
+
+  return result.modifiedCount === 1;
+}
+
 export async function hasOverlappingSlot(
   doctorId: ObjectId,
   startAt: Date,

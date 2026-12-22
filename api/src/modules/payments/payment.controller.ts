@@ -51,3 +51,21 @@ export const stripeWebhookHandler: RequestHandler = async (req, res) => {
   const result = await paymentService.handleStripeWebhook(payload, signature);
   res.status(200).json(result);
 };
+
+export const listMyPaymentsHandler: RequestHandler = async (req, res) => {
+  const user = requireUser(req);
+  const payments = await paymentService.listMyPaymentHistory(user);
+  res.status(200).json({ payments });
+};
+
+export const getReceiptHandler: RequestHandler = async (req, res) => {
+  const user = requireUser(req);
+  const paymentId = parseObjectIdParam(req.params.id);
+  const receipt = await paymentService.getPaymentReceiptPdf(user, paymentId);
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${receipt.filename}"`,
+  );
+  res.status(200).send(Buffer.from(receipt.bytes));
+};
