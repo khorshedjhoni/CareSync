@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import {
   ArrowRight,
   CalendarCheck2,
   CircleCheckBig,
   CreditCard,
+  Search,
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -58,6 +61,8 @@ const journey = [
 export function Hero() {
   const prefersReducedMotion = useReducedMotion();
   const initial = prefersReducedMotion ? false : "hidden";
+  const [specialty, setSpecialty] = useState("");
+  const [city, setCity] = useState("");
 
   return (
     <section className="relative isolate overflow-hidden border-b border-border">
@@ -111,15 +116,37 @@ export function Hero() {
             className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
             <Button asChild size="lg">
-              <Link href="/#how-it-works">
-                Explore the care journey
+              <Link href="/find-specialists">
+                Find a specialist
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href="/#our-approach">See our approach</Link>
+              <Link href="/#how-it-works">See how it works</Link>
             </Button>
           </motion.div>
+
+          <motion.form
+            variants={itemVariants}
+            className="mt-8 grid gap-3 rounded-[1.5rem] border border-border/80 bg-card/80 p-4 shadow-sm backdrop-blur sm:grid-cols-[1fr_1fr_auto]"
+            action="/find-specialists"
+            role="search"
+          >
+            <label className="space-y-1.5 text-sm">
+              <span className="font-medium text-foreground">Specialty or department</span>
+              <Input name="department" value={specialty} onChange={(e) => setSpecialty(e.target.value)} placeholder="e.g. Cardiology" />
+            </label>
+            <label className="space-y-1.5 text-sm">
+              <span className="font-medium text-foreground">City / location</span>
+              <Input name="city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Dhaka" />
+            </label>
+            <div className="flex items-end">
+              <Button type="submit" className="w-full sm:w-auto">
+                <Search className="size-4" aria-hidden="true" />
+                Search
+              </Button>
+            </div>
+          </motion.form>
 
           <motion.div
             variants={itemVariants}

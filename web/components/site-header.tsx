@@ -25,10 +25,10 @@ import { ROLE_LABELS } from "@/lib/auth-types";
 
 const navigation = [
   { label: "Home", href: "/" },
+  { label: "Find Specialists", href: "/find-specialists" },
+  { label: "Clinics & Departments", href: "/clinics" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "AI Health Assistant", href: "/ai-assistant" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ];
 
 export function SiteHeader() {

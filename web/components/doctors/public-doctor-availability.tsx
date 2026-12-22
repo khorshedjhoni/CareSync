@@ -224,6 +224,11 @@ export function PublicDoctorAvailability({ doctorId }: { doctorId: string }) {
                 Verification badge granted
               </span>
             )}
+            {doctor.demo ? (
+              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                Demo data
+              </span>
+            ) : null}
           </div>
         </div>
 

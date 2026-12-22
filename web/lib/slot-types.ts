@@ -51,6 +51,7 @@ export type PublicDoctorAvailability = {
     city: string | null;
     modes: ConsultationMode[];
     badgeStatus: "Granted" | "NotGranted";
+    demo?: boolean;
   };
   slots: PublicSlot[];
 };
