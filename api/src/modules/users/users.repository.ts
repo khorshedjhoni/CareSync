@@ -2,6 +2,10 @@ import { ObjectId, type Collection } from "mongodb";
 
 import { getDatabase } from "../../db/mongo.js";
 import type { NewUserDocument, UserDocument } from "./user.types.js";
+import type {
+  DoctorApplication,
+  VerificationBadge,
+} from "../doctor-verification/doctor-verification.types.js";
 
 export const USERS_COLLECTION = "users";
 
@@ -36,6 +40,8 @@ export type UserUpdateFields = {
   bio?: string | null;
   phone?: string | null;
   profileImageUrl?: string | null;
+  doctorApplication?: DoctorApplication | null;
+  verificationBadge?: VerificationBadge | null;
   updatedAt: Date;
 };
 

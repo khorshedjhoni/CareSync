@@ -1,5 +1,10 @@
 import type { ObjectId } from "mongodb";
 
+import type {
+  DoctorApplication,
+  VerificationBadge,
+} from "../doctor-verification/doctor-verification.types.js";
+
 export type UserRole = "PATIENT" | "DOCTOR" | "ADMIN";
 export type AccountStatus = "Active" | "Suspended";
 export type AuthProvider = "PASSWORD" | "GOOGLE";
@@ -16,6 +21,8 @@ export type UserDocument = {
   bio?: string | null;
   phone?: string | null;
   profileImageUrl: string | null;
+  doctorApplication?: DoctorApplication | null;
+  verificationBadge?: VerificationBadge | null;
   createdAt: Date;
   updatedAt: Date;
 };

@@ -1,6 +1,7 @@
 import type { Db } from "mongodb";
 
 import { SUPPORT_TICKETS_COLLECTION } from "../modules/contact/contact.repository.js";
+import { LICENSE_DOCUMENTS_COLLECTION } from "../modules/doctor-verification/doctor-verification.repository.js";
 import { CONDITIONS_COLLECTION, DEPARTMENTS_COLLECTION } from "../modules/taxonomy/taxonomy.repository.js";
 import { RATE_LIMITS_COLLECTION } from "../modules/rate-limit/rate-limit.repository.js";
 import { USERS_COLLECTION } from "../modules/users/users.repository.js";
@@ -22,6 +23,13 @@ export async function ensureUsersIndexes(database: Db): Promise<void> {
     {
       key: { role: 1, accountStatus: 1 },
       name: "users_role_account_status",
+    },
+    {
+      key: {
+        "doctorApplication.status": 1,
+        "doctorApplication.submittedAt": -1,
+      },
+      name: "users_doctor_application_status_submitted",
     },
   ]);
 }
@@ -75,9 +83,33 @@ export async function ensureSupportTicketIndexes(database: Db): Promise<void> {
   ]);
 }
 
+export async function ensureAuditLogIndexes(database: Db): Promise<void> {
+  await database.collection("auditLogs").createIndexes([
+    {
+      key: { targetType: 1, targetId: 1 },
+      name: "audit_logs_target",
+    },
+    {
+      key: { actor: 1, createdAt: -1 },
+      name: "audit_logs_actor_created",
+    },
+  ]);
+}
+
+export async function ensureDoctorVerificationIndexes(database: Db): Promise<void> {
+  await database.collection(LICENSE_DOCUMENTS_COLLECTION).createIndexes([
+    {
+      key: { ownerId: 1, uploadedAt: -1 },
+      name: "license_documents_owner_uploaded",
+    },
+  ]);
+}
+
 export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureUsersIndexes(database);
   await ensureRateLimitIndexes(database);
   await ensureTaxonomyIndexes(database);
   await ensureSupportTicketIndexes(database);
+  await ensureAuditLogIndexes(database);
+  await ensureDoctorVerificationIndexes(database);
 }
