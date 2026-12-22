@@ -6,7 +6,18 @@ The project is under phased implementation. See `docs/plan.md` for the approved 
 
 ## Current phase
 
-Phase 3 adds Google OAuth and profile management on top of Phase 2 email/password authentication:
+Phase 5 adds doctor verification, private license document storage, and the admin review workflow:
+
+- Doctor verification applications stored on the doctor's user record with revision tracking (`revision` and `submittedRevision`), a status history, rejection feedback, and resubmission after rejection. Approved applications are locked from further edits.
+- Only submitted applications that match their latest revision can be approved or rejected. Editing a submitted application makes the submission stale, and admin decisions on stale revisions return `409 Conflict` with a refresh message.
+- License documents stored privately in MongoDB GridFS (`licenseDocuments` bucket) with application/owner metadata. Uploads are raw binary requests limited to 4 MB and accepted only for PDF, JPEG, or PNG content that matches the declared type and file signature. Only the owning doctor and authorized Admin reviewers can download documents through authenticated API routes; documents are never exposed as public URLs or uploaded to ImgBB.
+- Restricted doctor workspace at `/dashboard/operator` for pending, rejected, and approved doctors: application form, verification status and rejection feedback, submission, and license document upload/download. Pending and rejected doctors cannot access booking, queue, analytics, or patient-data functionality; the reusable `requireEligibleDoctor` guard enforces approved, active, non-suspended doctor eligibility for later operational endpoints.
+- Admin workspace at `/dashboard/admin`: submitted-application queue with status filters, application detail review, private document list/download, approve and reject actions (rejection requires 10–500 character feedback), and verification badge grant/remove.
+- Verification badges are display metadata managed by Admins and stored separately from application status; granting a badge never makes an ineligible doctor bookable, and removing it never blocks an approved doctor.
+- Administrative review decisions and badge changes are audited in the `auditLogs` collection.
+- Role-based Dashboard links in the account menu and mobile navigation for Doctors and Admins.
+
+Phase 3 added Google OAuth and profile management on top of Phase 2 email/password authentication:
 
 - Google login through the official `google-auth-library`, with the callback on the web origin through the Next.js `/api/*` proxy.
 - OAuth state, nonce, PKCE `S256`, and a short-lived signed HttpOnly flow cookie.
@@ -36,13 +47,13 @@ Phase 4 adds taxonomy, public configuration, support tickets, and the contact pa
 - `/about` page with vision, mission, and clearly labelled demonstration content for the advisory team and partner medical centers.
 - Navigation and footer links for About and Contact.
 
-Doctor verification, booking, payments, dashboards, and other later-phase features are not part of Phase 4.
+Booking, payments, and later-phase dashboards are not part of Phase 5. Patient dashboard links are intentionally not shown until that route exists.
 
 ## Prerequisites
 
 - Node.js 22
 - pnpm 10
-- A MongoDB Atlas connection string (transactions are not required in Phase 3)
+- A MongoDB Atlas connection string (multi-document transactions are not required; the app uses atomic single-document operations)
 - A Google Cloud OAuth 2.0 Web application client for Google login
 - An ImgBB API key for profile photo uploads
 
@@ -144,6 +155,38 @@ The redirect URI must be the web origin through the Next.js `/api/*` proxy, not 
 - The `/profile` page shows loading, redirect, error, and success states, a profile photo card, an account overview, and a personal information form. Profile and avatar updates refresh the navbar immediately.
 - Profile updates and avatar uploads require authentication, pass same-origin checks, and only modify the authenticated user's own record.
 
+## Doctor verification behavior
+
+- Doctor applicants register as `DOCTOR` and use `/dashboard/operator` to save their application details, upload license documents, and submit for review.
+- Application fields: professional name, specialty or department, medical license information, qualifications, relevant experience, optional clinic affiliation and city, and consultation modes (`In-Person` and/or `Online`). All fields are validated and unknown fields are rejected.
+- Every save increments `revision`. Submission sets `status` to `Pending`, records `submittedAt`, and sets `submittedRevision` to the current revision. Editing after submission leaves `revision` ahead of `submittedRevision`, so the pending submission is stale until resubmitted.
+- Admin decisions require a submitted, pending application whose `revision` equals `submittedRevision`; otherwise the API returns `409 Conflict`. Approved applications are locked from further edits. Rejected applications can be edited and resubmitted, and feedback is shown to the doctor.
+- License document upload accepts raw binary bodies with `Content-Type` of `application/pdf`, `image/jpeg`, or `image/png` and an `X-File-Name` header (URI-encoded file name). The request parser enforces a 4 MB limit, and the server validates the actual file signature against the declared type before storing the file in GridFS.
+- GridFS metadata and the `licenseDocuments` record collection store `ownerId`, `applicationId`, `documentType`, `name`, `mimeType`, `size`, and `uploadedAt`.
+- Document downloads stream the file as an attachment with `Cache-Control: no-store`. Only the owner doctor or an Admin reviewer can access a document; other users receive `403`.
+- `requireEligibleDoctor` requires an active, non-suspended `DOCTOR` account with an `Approved` application. It does not consult the verification badge.
+
+## API endpoints added in Phase 5
+
+Doctor routes (`/api/doctor`, `DOCTOR` role required unless noted):
+
+- `GET /api/doctor/application`
+- `PUT /api/doctor/application`
+- `POST /api/doctor/application/submit`
+- `GET /api/doctor/application/documents`
+- `POST /api/doctor/application/documents` (raw PDF/JPEG/PNG body, 4 MB max)
+- `GET /api/doctor/application/documents/:documentId` (owner doctor or Admin)
+
+Admin routes (`/api/admin`, `ADMIN` role required):
+
+- `GET /api/admin/doctor-applications`
+- `GET /api/admin/doctor-applications/:userId`
+- `PUT /api/admin/doctor-applications/:userId/approve`
+- `PUT /api/admin/doctor-applications/:userId/reject`
+- `GET /api/admin/doctor-applications/:userId/documents`
+- `GET /api/admin/doctor-applications/:userId/documents/:documentId`
+- `PUT /api/admin/users/:userId/verification-badge`
+
 ## API endpoints added in Phase 3
 
 - `GET /api/auth/google`
@@ -160,7 +203,7 @@ Phase 2 created the `users` and `rateLimits` collections. Phase 3 adds optional 
 pnpm db:setup
 ```
 
-This ensures the unique user email index, sparse unique Google subject index, role/account status index, and the rate-limit TTL index.
+This ensures the unique user email and sparse unique Google subject indexes, the role/account status index, the doctor application status/submission index, the rate-limit TTL index, taxonomy and support ticket indexes, the `auditLogs` indexes, and the `licenseDocuments` metadata index (`ownerId`, `uploadedAt`). GridFS bucket collections for `licenseDocuments` are created automatically on the first upload.
 
 Admin accounts cannot be created through public registration or Google login. To seed one explicitly, set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally `ADMIN_NAME` in `api/.env` (or the shell environment), then run:
 
@@ -177,7 +220,7 @@ The script validates the email and password policy, hashes the password, creates
 
 These are demonstration credentials only. Use a different strong password outside local demonstration use and never commit real credentials.
 
-No demo Doctor or Patient accounts are seeded in Phase 3. Create them through `/register`, or use Google login to create a Patient account.
+No demo Doctor or Patient accounts are seeded. Create them through `/register`, or use Google login to create a Patient account.
 
 ## Authentication behavior
 
