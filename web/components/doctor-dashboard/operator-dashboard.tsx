@@ -1,10 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, RefreshCw } from "lucide-react";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { DoctorQueueWorkspace } from "@/components/doctor-dashboard/doctor-queue-workspace";
 import { DoctorSlotsWorkspace } from "@/components/doctor-dashboard/doctor-slots-workspace";
 import { DoctorVerificationWorkspace } from "@/components/doctor-verification/verification-workspace";
 import { Button } from "@/components/ui/button";
@@ -93,7 +94,7 @@ export function OperatorDashboard() {
         className="flex items-center justify-center gap-2.5 rounded-[2rem] border border-border bg-card px-6 py-12 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        Checking your account…
+        Checking your account...
       </div>
     );
   }
@@ -105,7 +106,7 @@ export function OperatorDashboard() {
         className="flex items-center justify-center gap-2.5 rounded-[2rem] border border-border bg-card px-6 py-12 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        Redirecting you to sign in…
+        Redirecting you to sign in...
       </div>
     );
   }
@@ -128,7 +129,7 @@ export function OperatorDashboard() {
         className="flex items-center justify-center gap-2.5 rounded-[2rem] border border-border bg-card px-6 py-12 text-sm text-muted-foreground"
       >
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        Loading your doctor workspace…
+        Loading your doctor workspace...
       </div>
     );
   }
@@ -156,7 +157,12 @@ export function OperatorDashboard() {
   }
 
   if (application?.status === "Approved") {
-    return <DoctorSlotsWorkspace application={application} />;
+    return (
+      <div className="space-y-6">
+        <DoctorQueueWorkspace />
+        <DoctorSlotsWorkspace application={application} />
+      </div>
+    );
   }
 
   return <DoctorVerificationWorkspace />;
