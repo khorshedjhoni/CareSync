@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { ApiError, apiRequest, getApiErrorMessage } from "@/lib/api";
 import type { Appointment } from "@/lib/appointment-types";
+import type { Review } from "@/lib/clinical-types";
 import type { PaymentHistoryItem } from "@/lib/payment-types";
 import {
   formatBdtFromMinor,
@@ -72,6 +73,13 @@ export function PatientDashboard() {
   const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [receiptId, setReceiptId] = useState<string | null>(null);
+  const [docBusy, setDocBusy] = useState<string | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<Appointment | null>(null);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [existingReview, setExistingReview] = useState<Review | null>(null);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
   const [now, setNow] = useState(0);
 
   useEffect(() => {
@@ -160,6 +168,70 @@ export function PatientDashboard() {
       toast.error(getApiErrorMessage(e, "Could not cancel this appointment."));
     } finally {
       setCancellingId(null);
+    }
+  }
+
+  async function downloadDocument(appointmentId: string, kind: "consultation-note" | "prescription") {
+    setDocBusy(`${kind}:${appointmentId}`);
+    try {
+      const response = await fetch(`/api/appointments/${encodeURIComponent(appointmentId)}/${kind}/pdf`, {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/pdf" },
+      });
+      if (!response.ok) {
+        const text = await response.text();
+        let message = "Could not download the document.";
+        try { const json = JSON.parse(text) as { error?: { message?: string } }; if (json.error?.message) message = json.error.message; } catch {}
+        throw new ApiError(response.status, "DOWNLOAD_FAILED", message);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `caresync-${kind}-${appointmentId}.pdf`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(getApiErrorMessage(e, "Could not download the document."));
+    } finally {
+      setDocBusy(null);
+    }
+  }
+
+  async function openReview(appointment: Appointment) {
+    setReviewTarget(appointment);
+    setReviewLoading(true);
+    setExistingReview(null);
+    setRating(5);
+    setComment("");
+    try {
+      const res = await apiRequest<{ review: Review | null }>(`/api/appointments/${encodeURIComponent(appointment.id)}/review`);
+      setExistingReview(res.review);
+      if (res.review) { setRating(res.review.rating); setComment(res.review.comment ?? ""); }
+    } catch (e) {
+      toast.error(getApiErrorMessage(e, "Could not load review."));
+    } finally {
+      setReviewLoading(false);
+    }
+  }
+
+  async function submitReview() {
+    if (!reviewTarget) return;
+    setReviewSaving(true);
+    try {
+      const res = await apiRequest<{ review: Review }>(`/api/appointments/${encodeURIComponent(reviewTarget.id)}/review`, {
+        method: "POST",
+        body: JSON.stringify({ rating, comment: comment.trim() || null }),
+      });
+      setExistingReview(res.review);
+      toast.success("Review submitted.");
+    } catch (e) {
+      toast.error(getApiErrorMessage(e, "Could not submit review."));
+    } finally {
+      setReviewSaving(false);
     }
   }
 
@@ -323,6 +395,21 @@ export function PatientDashboard() {
                 {appointment.cancellationReason && (
                   <p className="mt-2 text-sm text-muted-foreground">Reason: {appointment.cancellationReason}</p>
                 )}
+                {appointment.status === "Completed" && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" onClick={() => void downloadDocument(appointment.id, "consultation-note")} disabled={docBusy === `consultation-note:${appointment.id}`}>
+                      {docBusy === `consultation-note:${appointment.id}` ? <Loader2 className="animate-spin" aria-hidden="true" /> : <FileDown aria-hidden="true" />}
+                      Consultation note PDF
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => void downloadDocument(appointment.id, "prescription")} disabled={docBusy === `prescription:${appointment.id}`}>
+                      {docBusy === `prescription:${appointment.id}` ? <Loader2 className="animate-spin" aria-hidden="true" /> : <FileDown aria-hidden="true" />}
+                      Prescription PDF
+                    </Button>
+                    <Button type="button" onClick={() => void openReview(appointment)}>
+                      Review visit
+                    </Button>
+                  </div>
+                )}
               </article>
             ))}
           </div>
@@ -395,6 +482,42 @@ export function PatientDashboard() {
               {cancellingId ? <Loader2 className="animate-spin" aria-hidden="true" /> : <XCircle aria-hidden="true" />}
               Cancel appointment
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(reviewTarget)} onOpenChange={(open) => { if (!open && !reviewSaving) setReviewTarget(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Appointment review</DialogTitle>
+            <DialogDescription>
+              {existingReview ? "You have already submitted a review for this completed appointment." : "Rate your completed appointment. Reviews can only be submitted once."}
+            </DialogDescription>
+          </DialogHeader>
+          {reviewLoading ? (
+            <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" />Loading review...</div>
+          ) : (
+            <div className="space-y-4 py-2">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground" htmlFor="review-rating">Rating (1-5)</label>
+                <select id="review-rating" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={rating} onChange={(e) => setRating(Number(e.target.value))} disabled={Boolean(existingReview) || reviewSaving}>
+                  {[5,4,3,2,1].map((v) => <option key={v} value={v}>{v}</option>)}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground" htmlFor="review-comment">Comment (optional)</label>
+                <textarea id="review-comment" className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={comment} onChange={(e) => setComment(e.target.value)} disabled={Boolean(existingReview) || reviewSaving} maxLength={1000} />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setReviewTarget(null)} disabled={reviewSaving}>Close</Button>
+            {!existingReview && !reviewLoading && (
+              <Button type="button" onClick={() => void submitReview()} disabled={reviewSaving}>
+                {reviewSaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                Submit review
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

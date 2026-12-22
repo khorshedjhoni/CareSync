@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ClinicalRecordDialog } from "@/components/doctor-dashboard/clinical-record-dialog";
 import { apiRequest, getApiErrorMessage } from "@/lib/api";
 import type { Appointment, AppointmentAttendance } from "@/lib/appointment-types";
 import { formatBdtFromMinor, formatSlotDateLabel, formatSlotTimeRange } from "@/lib/slot-types";
@@ -65,6 +66,8 @@ export function DoctorQueueWorkspace() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [clinicalAppointmentId, setClinicalAppointmentId] = useState<string | null>(null);
+  const [clinicalCanEdit, setClinicalCanEdit] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -267,6 +270,11 @@ export function DoctorQueueWorkspace() {
                       </Button>
                     </>
                   )}
+                  {(appointment.status === "In-Progress" || appointment.status === "Completed") && (
+                    <Button type="button" variant="outline" onClick={() => { setClinicalAppointmentId(appointment.id); setClinicalCanEdit(true); }} disabled={Boolean(busyKey)}>
+                      Clinical records
+                    </Button>
+                  )}
                 </div>
 
                 <div className="mt-5 border-t border-border/70 pt-4">
@@ -300,6 +308,12 @@ export function DoctorQueueWorkspace() {
           })}
         </div>
       )}
+
+      <ClinicalRecordDialog
+        appointmentId={clinicalAppointmentId}
+        canEdit={clinicalCanEdit}
+        onClose={() => setClinicalAppointmentId(null)}
+      />
     </section>
   );
 }
