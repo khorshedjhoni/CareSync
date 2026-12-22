@@ -18,7 +18,9 @@ export const SLOT_INPUT_FIELDS = [
   "mode",
 ] as const;
 
-export const MIN_SLOT_FEE_MINOR = 100;
+// Stripe test-mode probing (current FX) accepted BDT 62.00 but rejected BDT 61.00.
+// Use BDT 100.00 as a stable floor above Stripe's FX-dependent minimum.
+export const MIN_SLOT_FEE_MINOR = 10_000;
 export const MAX_SLOT_FEE_MINOR = 50_000_000;
 
 export type SlotWriteInput = {
@@ -105,7 +107,7 @@ export function parseSlotFeeMinor(value: unknown): number {
 
   if (value < MIN_SLOT_FEE_MINOR || value > MAX_SLOT_FEE_MINOR) {
     throw validationError(
-      "Consultation fee must be between 1.00 and 500,000.00 BDT.",
+      "Consultation fee must be at least BDT 100.00 (Stripe minimum charge requirement) and no more than BDT 500,000.00.",
       "feeMinor",
     );
   }

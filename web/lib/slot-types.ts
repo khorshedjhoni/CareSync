@@ -55,7 +55,9 @@ export type PublicDoctorAvailability = {
   slots: PublicSlot[];
 };
 
-export const SLOT_FEE_MIN_BDT = 1;
+// Stripe test-mode probing (current FX) accepted BDT 62.00 but rejected BDT 61.00.
+// Use BDT 100.00 as a stable floor above Stripe's FX-dependent minimum.
+export const SLOT_FEE_MIN_BDT = 100;
 export const SLOT_FEE_MAX_BDT = 500_000;
 const SLOT_FEE_MIN_MINOR = SLOT_FEE_MIN_BDT * 100;
 const SLOT_FEE_MAX_MINOR = SLOT_FEE_MAX_BDT * 100;
@@ -207,7 +209,7 @@ export function buildSlotWriteInput(
     feeMinor > SLOT_FEE_MAX_MINOR
   ) {
     errors.feeMinor =
-      "Consultation fee must be between BDT 1.00 and BDT 500,000.00.";
+      "Consultation fee must be at least BDT 100.00 (Stripe minimum charge requirement) and no more than BDT 500,000.00.";
   }
 
   if (!allowedModes.includes(values.mode)) {
