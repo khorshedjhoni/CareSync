@@ -9,6 +9,8 @@ import { healthRouter } from "./modules/health/health.routes.js";
 import { contactRouter } from "./modules/contact/contact.routes.js";
 import { publicConfigRouter } from "./modules/public-config/public-config.routes.js";
 import { profileRouter } from "./modules/profile/profile.routes.js";
+import { doctorVerificationAdminRouter } from "./modules/doctor-verification/doctor-verification.admin.routes.js";
+import { doctorVerificationRouter } from "./modules/doctor-verification/doctor-verification.routes.js";
 import { taxonomyRouter } from "./modules/taxonomy/taxonomy.routes.js";
 
 const defaultJsonParser = express.json({ limit: "1mb" });
@@ -44,6 +46,8 @@ export function createApp(): express.Express {
   app.use("/api", taxonomyRouter);
   app.use("/api", contactRouter);
   app.use("/api/public/config", publicConfigRouter);
+  app.use("/api/doctor", doctorVerificationRouter);
+  app.use("/api/admin", doctorVerificationAdminRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
