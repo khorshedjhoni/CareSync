@@ -7,6 +7,7 @@ import {
   CalendarClock,
   CircleAlert,
   Clock,
+  CreditCard,
   Loader2,
   MapPin,
   RefreshCw,
@@ -62,6 +63,14 @@ type AppointmentResponse = {
   appointment: Appointment;
 };
 
+type CheckoutResponse = {
+  appointmentId: string;
+  paymentAttemptId: string;
+  checkoutUrl: string;
+  reusedExistingSession: boolean;
+  expiresAt: string;
+};
+
 function getDashboardPath(role: "DOCTOR" | "ADMIN"): string {
   return role === "ADMIN" ? "/dashboard/admin" : "/dashboard/operator";
 }
@@ -76,6 +85,7 @@ export function BookingDialog({
   const { user, status } = useAuth();
   const [symptomNote, setSymptomNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [startingCheckout, setStartingCheckout] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
@@ -136,7 +146,7 @@ export function BookingDialog({
       });
 
       setAppointment(result.appointment);
-      toast.success("Appointment slot reserved. Payment is still required.");
+      toast.success("Appointment slot reserved. Continue to secure payment.");
       onBooked();
     } catch (error) {
       const message = getApiErrorMessage(
@@ -155,6 +165,32 @@ export function BookingDialog({
       }
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleStartCheckout() {
+    if (!appointment || startingCheckout) {
+      return;
+    }
+
+    setStartingCheckout(true);
+    setFormError(null);
+
+    try {
+      const result = await apiRequest<CheckoutResponse>(
+        `/api/payments/checkout/${encodeURIComponent(appointment.id)}`,
+        { method: "POST" },
+      );
+
+      window.location.assign(result.checkoutUrl);
+    } catch (error) {
+      setFormError(
+        getApiErrorMessage(
+          error,
+          "We couldn't start secure checkout. Please try again.",
+        ),
+      );
+      setStartingCheckout(false);
     }
   }
 
@@ -358,8 +394,8 @@ export function BookingDialog({
                     <p>
                       Reserving creates a pending appointment and holds this slot
                       for {APPOINTMENT_HOLD_MINUTES} minutes. Payment is required
-                      to confirm. Card checkout is not enabled in this release
-                      yet, and an unpaid reservation is released automatically
+                      to confirm. After reservation, you&apos;ll continue to Stripe
+                      Checkout. An unpaid reservation is released automatically
                       when the hold expires.
                     </p>
                   </div>
@@ -447,16 +483,46 @@ export function BookingDialog({
                 </dl>
               </div>
 
+              {formError && (
+                <div
+                  role="alert"
+                  className="flex gap-2.5 rounded-2xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm leading-6 text-destructive"
+                >
+                  <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <p>{formError}</p>
+                </div>
+              )}
+
               <p className="text-xs leading-5 text-muted-foreground">
-                Payment is required to confirm this appointment. Secure card
-                checkout is not enabled in this environment yet. If payment is
-                not completed before the hold expires, the appointment is
-                cancelled and the slot is released for other patients.
+                Payment is required to confirm this appointment. You will be
+                redirected to Stripe Checkout. If payment is not completed
+                before the hold expires, the appointment is cancelled and the
+                slot is released for other patients.
               </p>
 
               <DialogFooter>
-                <Button type="button" onClick={onClose}>
+                <Button type="button" variant="outline" onClick={onClose} disabled={startingCheckout}>
                   Close
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    void handleStartCheckout();
+                  }}
+                  disabled={startingCheckout}
+                  aria-busy={startingCheckout}
+                >
+                  {startingCheckout ? (
+                    <>
+                      <Loader2 className="animate-spin" aria-hidden="true" />
+                      Starting secure checkout…
+                    </>
+                  ) : (
+                    <>
+                      <CreditCard aria-hidden="true" />
+                      Continue to Stripe Checkout
+                    </>
+                  )}
                 </Button>
               </DialogFooter>
             </div>
