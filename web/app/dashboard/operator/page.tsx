@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
-import { DoctorVerificationWorkspace } from "@/components/doctor-verification/verification-workspace";
+import { OperatorDashboard } from "@/components/doctor-dashboard/operator-dashboard";
 
 export const metadata: Metadata = {
-  title: "Doctor verification",
+  title: "Doctor dashboard",
   description:
-    "Submit and track your CareSync doctor verification application and private license documents.",
+    "Manage your CareSync doctor verification application, availability slots, and approved profile details.",
 };
 
 export default function OperatorDashboardPage() {
@@ -32,18 +32,18 @@ export default function OperatorDashboardPage() {
             id="operator-dashboard-title"
             className="mt-4 font-heading text-4xl leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl"
           >
-            Your verification workspace.
+            Your doctor dashboard.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            Save your professional details, upload private license documents,
-            and submit your application for admin review. Only approved doctors
-            can offer bookable consultations; until then this workspace is your
-            doctor dashboard.
+            Track your verification application and private license documents
+            until your profile is approved. Once approved, manage bookable
+            availability slots with clear Dhaka times, consultation modes, and
+            BDT fees.
           </p>
         </div>
 
         <div className="mt-10">
-          <DoctorVerificationWorkspace />
+          <OperatorDashboard />
         </div>
       </div>
     </section>
