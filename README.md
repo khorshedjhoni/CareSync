@@ -27,7 +27,16 @@ Phase 2 features remain in place:
 - Login, registration, logout, and current-user APIs.
 - Authentication-aware navbar with a user dropdown and logout notification.
 
-Doctor verification, booking, payments, dashboards, and other later-phase features are not part of Phase 3.
+Phase 4 adds taxonomy, public configuration, support tickets, and the contact page:
+
+- `departments` and `conditions` collections with public `GET /api/departments` and `GET /api/conditions` reads. The required six departments (Cardiology, Neurology, Pediatrics, Dermatology, Orthopedics, General Medicine) and demo-linked conditions are seeded by `pnpm db:setup`.
+- `POST /api/contact` validates the contact form (name, email, subject, message) and stores a support ticket in the `supportTickets` collection. It is rate limited with the MongoDB limiter.
+- `GET /api/public/config` returns public contact and emergency contact values from environment configuration. Missing values are reported as not configured; no contact detail is invented.
+- `/contact` page with the contact form, published contact channels, and an interactive OpenStreetMap demo map that is clearly labelled as non-real.
+- `/about` page with vision, mission, and clearly labelled demonstration content for the advisory team and partner medical centers.
+- Navigation and footer links for About and Contact.
+
+Doctor verification, booking, payments, dashboards, and other later-phase features are not part of Phase 4.
 
 ## Prerequisites
 
@@ -77,6 +86,11 @@ Browser API requests use the same-origin `/api/*` rewrite, which Next.js forward
 | `GOOGLE_CLIENT_SECRET` | Yes for Google login | OAuth 2.0 Web client secret from Google Cloud. Keep it server-only. |
 | `GOOGLE_OAUTH_REDIRECT_URI` | Yes for Google login | Exact web-origin callback URL. Local: `http://localhost:3100/api/auth/google/callback`. Production: `https://caresync-web-eight.vercel.app/api/auth/google/callback`. Must use the same origin as `APP_ORIGIN`, use HTTPS in production, and end with `/api/auth/google/callback`. |
 | `IMGBB_API_KEY` | Yes for avatar uploads | Server-only ImgBB API key used to upload validated profile photos. |
+| `PUBLIC_CONTACT_EMAIL` | No | Public support contact email returned by `GET /api/public/config`. Leave empty to show "Not configured". |
+| `PUBLIC_CONTACT_PHONE` | No | Public support contact phone returned by `GET /api/public/config`. |
+| `PUBLIC_CONTACT_ADDRESS` | No | Public support contact address returned by `GET /api/public/config`. |
+| `PUBLIC_EMERGENCY_PHONE` | No | Public emergency contact phone returned by `GET /api/public/config`. |
+| `PUBLIC_EMERGENCY_ADDRESS` | No | Public emergency contact address returned by `GET /api/public/config`. |
 | `ADMIN_EMAIL` | Seed only | Email address for the Admin seed script. |
 | `ADMIN_PASSWORD` | Seed only | Password for the Admin seed script; must meet the password policy. |
 | `ADMIN_NAME` | No | Admin display name, default `CareSync Admin`. |
