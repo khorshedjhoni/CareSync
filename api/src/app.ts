@@ -6,7 +6,10 @@ import { protectCookieMutations } from "./middleware/origin.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { googleOAuthRouter } from "./modules/google-oauth/google-oauth.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
+import { contactRouter } from "./modules/contact/contact.routes.js";
+import { publicConfigRouter } from "./modules/public-config/public-config.routes.js";
 import { profileRouter } from "./modules/profile/profile.routes.js";
+import { taxonomyRouter } from "./modules/taxonomy/taxonomy.routes.js";
 
 const defaultJsonParser = express.json({ limit: "1mb" });
 
@@ -38,6 +41,9 @@ export function createApp(): express.Express {
   app.use("/api/auth/google", googleOAuthRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/profile", profileRouter);
+  app.use("/api", taxonomyRouter);
+  app.use("/api", contactRouter);
+  app.use("/api/public/config", publicConfigRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

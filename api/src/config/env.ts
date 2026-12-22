@@ -41,6 +41,11 @@ export const env = Object.freeze({
   googleOAuthRedirectUri:
     process.env.GOOGLE_OAUTH_REDIRECT_URI?.trim() || undefined,
   imgbbApiKey: process.env.IMGBB_API_KEY?.trim() || undefined,
+  publicContactEmail: process.env.PUBLIC_CONTACT_EMAIL?.trim() || undefined,
+  publicContactPhone: process.env.PUBLIC_CONTACT_PHONE?.trim() || undefined,
+  publicContactAddress: process.env.PUBLIC_CONTACT_ADDRESS?.trim() || undefined,
+  publicEmergencyPhone: process.env.PUBLIC_EMERGENCY_PHONE?.trim() || undefined,
+  publicEmergencyAddress: process.env.PUBLIC_EMERGENCY_ADDRESS?.trim() || undefined,
 });
 
 export function isProduction(): boolean {
