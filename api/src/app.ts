@@ -11,10 +11,12 @@ import { googleOAuthRouter } from "./modules/google-oauth/google-oauth.routes.js
 import { healthRouter } from "./modules/health/health.routes.js";
 import { contactRouter } from "./modules/contact/contact.routes.js";
 import { publicConfigRouter } from "./modules/public-config/public-config.routes.js";
+import { publicHomeRouter } from "./modules/public-config/public-home.routes.js";
 import { profileRouter } from "./modules/profile/profile.routes.js";
 import { doctorVerificationAdminRouter } from "./modules/doctor-verification/doctor-verification.admin.routes.js";
 import { doctorVerificationRouter } from "./modules/doctor-verification/doctor-verification.routes.js";
 import { publicDoctorSlotsRouter, slotsRouter } from "./modules/slots/slot.routes.js";
+import { doctorDiscoveryRouter } from "./modules/doctors/doctor-discovery.routes.js";
 import { paymentsRouter, stripeWebhookRouter } from "./modules/payments/payment.routes.js";
 import { taxonomyRouter } from "./modules/taxonomy/taxonomy.routes.js";
 import { adminAnalyticsRouter, analyticsRouter } from "./modules/analytics/analytics.routes.js";
@@ -72,6 +74,7 @@ export function createApp(): express.Express {
   app.use("/api", taxonomyRouter);
   app.use("/api", contactRouter);
   app.use("/api/public/config", publicConfigRouter);
+  app.use("/api/public", publicHomeRouter);
   app.use("/api/ai", aiRouter);
   app.use("/api/doctor", doctorVerificationRouter);
   app.use("/api/doctor", doctorQueueRouter);
@@ -82,6 +85,7 @@ export function createApp(): express.Express {
   app.use("/api/appointments", appointmentsRouter);
   app.use("/api/analytics", analyticsRouter);
   app.use("/api/payments", paymentsRouter);
+  app.use("/api/doctors", doctorDiscoveryRouter);
   app.use("/api/doctors", publicDoctorSlotsRouter);
   app.use("/api/admin", doctorVerificationAdminRouter);
   app.use("/api/admin", adminAnalyticsRouter);

@@ -66,6 +66,7 @@ export type AppointmentRecord = {
   paymentStatus: PaymentStatus;
   holdExpiresAt: Date;
   attendance: AppointmentAttendance;
+  demo?: boolean;
   createdAt: Date;
   updatedAt: Date;
   confirmedAt: Date | null;

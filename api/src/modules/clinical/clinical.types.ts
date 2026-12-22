@@ -9,6 +9,7 @@ export type ConsultationNoteRecord = {
   observations: string;
   advice: string;
   followUp: string | null;
+  demo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -28,6 +29,7 @@ export type PrescriptionRecord = {
   patientId: ObjectId;
   items: PrescriptionItem[];
   additionalNotes: string | null;
+  demo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 };

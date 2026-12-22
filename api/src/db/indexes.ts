@@ -122,6 +122,10 @@ export async function ensureSlotIndexes(database: Db): Promise<void> {
       name: "slots_doctor_start_at",
     },
     {
+      key: { doctorId: 1, status: 1, startAt: 1 },
+      name: "slots_doctor_status_start_at",
+    },
+    {
       key: { status: 1, holdExpiresAt: 1 },
       name: "slots_status_hold_expires_at",
     },

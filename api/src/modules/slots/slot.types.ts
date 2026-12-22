@@ -25,6 +25,7 @@ export type SlotRecord = {
   reservationId: string | null;
   appointmentId: ObjectId | null;
   holdExpiresAt: Date | null;
+  demo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -61,6 +62,7 @@ export type PublicDoctorAvailability = {
     city: string | null;
     modes: ConsultationMode[];
     badgeStatus: "Granted" | "NotGranted";
+    demo?: boolean;
   };
   slots: PublicSlotView[];
 };

@@ -211,6 +211,7 @@ export async function getPublicDoctorAvailability(
         user.verificationBadge?.status === "Granted"
           ? "Granted"
           : "NotGranted",
+      demo: user.demo === true,
     },
     slots: records.map((record) => toPublicSlotView(record, context)),
   };

@@ -8,6 +8,7 @@ export type AuditLogRecord = {
   targetType: string;
   targetId: string;
   metadata?: Record<string, unknown>;
+  demo?: boolean;
   createdAt: Date;
 };
 

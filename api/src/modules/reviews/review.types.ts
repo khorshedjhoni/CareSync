@@ -7,6 +7,7 @@ export type ReviewRecord = {
   doctorId: ObjectId;
   rating: number;
   comment: string | null;
+  demo?: boolean;
   createdAt: Date;
 };
 

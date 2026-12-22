@@ -49,6 +49,7 @@ export type PaymentAttemptRecord = {
   lastReconciledAt: Date | null;
   failureReason: string | null;
   manualReviewReason: string | null;
+  demo?: boolean;
   createdAt: Date;
   updatedAt: Date;
   paidAt: Date | null;

@@ -23,6 +23,7 @@ export type UserDocument = {
   profileImageUrl: string | null;
   doctorApplication?: DoctorApplication | null;
   verificationBadge?: VerificationBadge | null;
+  demo?: boolean;
   createdAt: Date;
   updatedAt: Date;
 };

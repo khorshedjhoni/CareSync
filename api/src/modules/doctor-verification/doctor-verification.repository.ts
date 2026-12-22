@@ -15,6 +15,7 @@ export type LicenseDocumentRecord = {
   name: string;
   mimeType: string;
   size: number;
+  demo?: boolean;
   uploadedAt: Date;
 };
 
