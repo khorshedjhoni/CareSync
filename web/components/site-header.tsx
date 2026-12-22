@@ -26,7 +26,7 @@ import { ROLE_LABELS } from "@/lib/auth-types";
 const navigation = [
   { label: "Home", href: "/" },
   { label: "How It Works", href: "/#how-it-works" },
-  { label: "Our Approach", href: "/#our-approach" },
+  { label: "AI Health Assistant", href: "/ai-assistant" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

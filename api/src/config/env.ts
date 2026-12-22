@@ -1,4 +1,4 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 
 function readPort(value: string | undefined): number {
   const port = Number(value ?? "4000");
@@ -43,6 +43,8 @@ export const env = Object.freeze({
   imgbbApiKey: process.env.IMGBB_API_KEY?.trim() || undefined,
   stripeSecretKey: process.env.STRIPE_SECRET_KEY?.trim() || undefined,
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET?.trim() || undefined,
+  geminiApiKey: process.env.GEMINI_API_KEY?.trim() || undefined,
+  geminiModel: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
   publicContactEmail: process.env.PUBLIC_CONTACT_EMAIL?.trim() || undefined,
   publicContactPhone: process.env.PUBLIC_CONTACT_PHONE?.trim() || undefined,
   publicContactAddress: process.env.PUBLIC_CONTACT_ADDRESS?.trim() || undefined,
@@ -64,4 +66,8 @@ export function isStripeConfigured(): boolean {
 
 export function isStripeWebhookConfigured(): boolean {
   return Boolean(env.stripeSecretKey && env.stripeWebhookSecret);
+}
+
+export function isGeminiConfigured(): boolean {
+  return Boolean(env.geminiApiKey);
 }

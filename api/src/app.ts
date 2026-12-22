@@ -23,6 +23,7 @@ import { adminAuditRouter } from "./modules/admin/admin-audit.routes.js";
 import { adminTicketsRouter } from "./modules/admin/admin-tickets.routes.js";
 import { adminTaxonomyRouter } from "./modules/admin/admin-taxonomy.routes.js";
 import { adminOperationsRouter } from "./modules/admin/admin-operations.routes.js";
+import { aiRouter } from "./modules/ai/ai.routes.js";
 
 const defaultJsonParser = express.json({ limit: "1mb" });
 
@@ -71,6 +72,7 @@ export function createApp(): express.Express {
   app.use("/api", taxonomyRouter);
   app.use("/api", contactRouter);
   app.use("/api/public/config", publicConfigRouter);
+  app.use("/api/ai", aiRouter);
   app.use("/api/doctor", doctorVerificationRouter);
   app.use("/api/doctor", doctorQueueRouter);
   app.use("/api/doctor", doctorFeedbackRouter);

@@ -26,6 +26,11 @@ export async function findDepartments(): Promise<DepartmentDocument[]> {
   return collection.find({}).sort({ ordering: 1 }).toArray();
 }
 
+export async function findActiveDepartments(): Promise<DepartmentDocument[]> {
+  const collection = await departmentsCollection();
+  return collection.find({ active: true }).sort({ ordering: 1 }).toArray();
+}
+
 export async function findConditions(): Promise<ConditionDocument[]> {
   const collection = await conditionsCollection();
   return collection.find({}).sort({ ordering: 1 }).toArray();
