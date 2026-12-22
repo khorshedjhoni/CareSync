@@ -1,6 +1,7 @@
 import { isDatabaseConfigured } from "../config/env.js";
 import { ensureDatabaseIndexes } from "../db/indexes.js";
 import { closeMongoConnection, getDatabase } from "../db/mongo.js";
+import { seedDefaultTaxonomy } from "../modules/taxonomy/taxonomy.service.js";
 
 async function setupDatabase(): Promise<void> {
   if (!isDatabaseConfigured()) {
@@ -16,12 +17,17 @@ async function setupDatabase(): Promise<void> {
   const userIndexes = await database.collection("users").indexes();
   const rateLimitIndexes = await database.collection("rateLimits").indexes();
 
+  const taxonomy = await seedDefaultTaxonomy();
+
   console.log(`CareSync database "${database.databaseName}" is ready.`);
   console.log(
     `Users indexes: ${userIndexes.map((index) => index.name ?? "(unnamed)").join(", ")}`,
   );
   console.log(
     `Rate limit indexes: ${rateLimitIndexes.map((index) => index.name ?? "(unnamed)").join(", ")}`,
+  );
+  console.log(
+    `Taxonomy: ${taxonomy.departments} departments and ${taxonomy.conditions} conditions seeded.`,
   );
 }
 

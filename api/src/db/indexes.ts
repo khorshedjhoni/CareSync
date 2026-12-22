@@ -1,5 +1,7 @@
 import type { Db } from "mongodb";
 
+import { SUPPORT_TICKETS_COLLECTION } from "../modules/contact/contact.repository.js";
+import { CONDITIONS_COLLECTION, DEPARTMENTS_COLLECTION } from "../modules/taxonomy/taxonomy.repository.js";
 import { RATE_LIMITS_COLLECTION } from "../modules/rate-limit/rate-limit.repository.js";
 import { USERS_COLLECTION } from "../modules/users/users.repository.js";
 import type { UserDocument } from "../modules/users/user.types.js";
@@ -34,7 +36,48 @@ export async function ensureRateLimitIndexes(database: Db): Promise<void> {
   ]);
 }
 
+export async function ensureTaxonomyIndexes(database: Db): Promise<void> {
+  await database
+    .collection(DEPARTMENTS_COLLECTION)
+    .createIndexes([
+      {
+        key: { slug: 1 },
+        name: "departments_slug_unique",
+        unique: true,
+      },
+    ]);
+
+  await database
+    .collection(CONDITIONS_COLLECTION)
+    .createIndexes([
+      {
+        key: { slug: 1 },
+        name: "conditions_slug_unique",
+        unique: true,
+      },
+      {
+        key: { departmentId: 1 },
+        name: "conditions_department_id",
+      },
+    ]);
+}
+
+export async function ensureSupportTicketIndexes(database: Db): Promise<void> {
+  await database.collection(SUPPORT_TICKETS_COLLECTION).createIndexes([
+    {
+      key: { status: 1, createdAt: 1 },
+      name: "support_tickets_status_created",
+    },
+    {
+      key: { createdAt: 1 },
+      name: "support_tickets_created",
+    },
+  ]);
+}
+
 export async function ensureDatabaseIndexes(database: Db): Promise<void> {
   await ensureUsersIndexes(database);
   await ensureRateLimitIndexes(database);
+  await ensureTaxonomyIndexes(database);
+  await ensureSupportTicketIndexes(database);
 }
