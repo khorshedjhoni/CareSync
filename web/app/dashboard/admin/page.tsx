@@ -1,11 +1,13 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 
+import { AdminAnalyticsPanel } from "@/components/admin/admin-analytics";
+import { AdminUserManagement } from "@/components/admin/admin-user-management";
 import { AdminVerificationReview } from "@/components/admin/verification-review";
 
 export const metadata: Metadata = {
-  title: "Admin verification review",
+  title: "Admin dashboard",
   description:
-    "Review doctor verification applications, inspect private license documents, and manage verification badges.",
+    "Review doctor verification applications, manage users, and monitor platform analytics.",
 };
 
 export default function AdminDashboardPage() {
@@ -32,16 +34,16 @@ export default function AdminDashboardPage() {
             id="admin-dashboard-title"
             className="mt-4 font-heading text-4xl leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl"
           >
-            Doctor verification review.
+            Platform operations.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            Inspect submitted applications and private license documents,
-            approve or reject pending revisions with feedback, and manage
-            display-only verification badges.
+            Review doctor applications, manage users, and monitor database-backed platform analytics.
           </p>
         </div>
 
-        <div className="mt-10">
+        <div className="mt-10 space-y-6">
+          <AdminAnalyticsPanel />
+          <AdminUserManagement />
           <AdminVerificationReview />
         </div>
       </div>

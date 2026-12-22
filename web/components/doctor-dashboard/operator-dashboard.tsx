@@ -7,6 +7,7 @@ import { Loader2, RefreshCw } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { DoctorQueueWorkspace } from "@/components/doctor-dashboard/doctor-queue-workspace";
 import { DoctorFeedbackWorkspace } from "@/components/doctor-dashboard/doctor-feedback-workspace";
+import { DoctorAnalyticsWorkspace } from "@/components/doctor-dashboard/doctor-analytics-workspace";
 import { DoctorSlotsWorkspace } from "@/components/doctor-dashboard/doctor-slots-workspace";
 import { DoctorVerificationWorkspace } from "@/components/doctor-verification/verification-workspace";
 import { Button } from "@/components/ui/button";
@@ -161,6 +162,7 @@ export function OperatorDashboard() {
     return (
       <div className="space-y-6">
         <DoctorQueueWorkspace />
+        <DoctorAnalyticsWorkspace />
         <DoctorFeedbackWorkspace />
         <DoctorSlotsWorkspace application={application} />
       </div>
@@ -169,4 +171,5 @@ export function OperatorDashboard() {
 
   return <DoctorVerificationWorkspace />;
 }
+
 

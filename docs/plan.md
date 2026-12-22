@@ -1,4 +1,4 @@
-# CareSync Implementation Plan
+﻿# CareSync Implementation Plan
 
 This plan is governed by `AGENTS.md` and the approved changes in `docs/requirements.md`. It records the approved architecture, decisions, and phased delivery approach. It does not replace those requirement documents.
 
@@ -54,7 +54,7 @@ Shared code is not coupled through a shared workspace package; `web` consumes ty
 
 ## 4. Backend architecture and module breakdown
 
-Routes → middleware → controllers → services → repositories → MongoDB. Controllers do not query the database; services own business rules; repositories own collections, GridFS, and transactions.
+Routes â†’ middleware â†’ controllers â†’ services â†’ repositories â†’ MongoDB. Controllers do not query the database; services own business rules; repositories own collections, GridFS, and transactions.
 
 Modules: auth, Google OAuth, users/profile/avatar, departments/conditions, doctors/discovery, verification/documents, slots/schedule, appointments/reservations, payments/reconciliation, reviews, clinical records/PDFs, analytics, contact/tickets, AI assistant, admin, public config, health.
 
@@ -69,7 +69,7 @@ Express raw-body handling is isolated to the Stripe webhook. Centralized error h
 - `appointments`: patient, doctor, slot, date/time, mode, clinic snapshot, fee/amount/currency, required symptom note, status (`Pending|Confirmed|In-Progress|Completed|Cancelled`), payment status (`Paid|Unpaid` only), active slot key, reservation/hold details, Stripe references, attendance, lifecycle timestamps, cancellation and review flags, demo flag.
 - `payments`: appointment/patient/doctor, amount/currency, deterministic idempotency key, attempt lifecycle (`creation_started|created/open|processing|succeeded|expired|failed`), Stripe session and PaymentIntent references, stored create-request parameters, session creation start time, expiry, paid time, sync time, separate `needsManualReview` reconciliation flag, demo flag.
 - `rateLimits`: hashed action/key plus fixed window ID, atomic count, expiry TTL.
-- `reviews`: appointment (unique), patient, doctor, integer 1–5 rating, optional comment, timestamp, demo flag.
+- `reviews`: appointment (unique), patient, doctor, integer 1â€“5 rating, optional comment, timestamp, demo flag.
 - `consultationNotes`, `prescriptions`: appointment (unique), doctor, patient, content/items, timestamps.
 - `supportTickets`: name, email, subject, message, status, timestamps.
 - `auditLogs`: actor, action, target type/ID, safe metadata, timestamp.
@@ -155,13 +155,13 @@ Every protected route verifies JWT, loads current user, checks account status, r
 - Initial version-document creation and duplicate-key races are handled safely: on duplicate key, retry the whole transaction using the existing document. Transient transaction/write-conflict errors retry the entire transaction from a fresh session with bounded attempts; non-transient errors fail cleanly.
 - Every slot mutation path follows this mechanism; none bypasses it. Deployment checks verify Atlas supports transactions before relying on them.
 - Edits/deletes are refused while a slot is held or referenced by a non-cancelled appointment. Clinic is resolved from the approved doctor profile, not stored stale on slots; In-Person requires a clinic, Online handles missing clinic explicitly.
-- Holds are 31 minutes. Atomic slot claim `available → held` records reservation ID, expiry, and appointment linkage. Unique partial `activeSlotId` on active appointments is the backstop.
+- Holds are 31 minutes. Atomic slot claim `available â†’ held` records reservation ID, expiry, and appointment linkage. Unique partial `activeSlotId` on active appointments is the backstop.
 - Cleanup runs in bounded idempotent batches on reads/bookings/cancellations. No background timers or in-memory state. A slot is released only when verified unpaid/expired with no successful or uncertain payment outcome.
 
 ## 12. Appointment and cancellation lifecycle
 
 - Statuses only: `Pending`, `Confirmed`, `In-Progress`, `Completed`, `Cancelled`.
-- Flow: Pending booking → verified payment confirmation → Confirmed → doctor starts In-Progress → doctor completes.
+- Flow: Pending booking â†’ verified payment confirmation â†’ Confirmed â†’ doctor starts In-Progress â†’ doctor completes.
 - Doctor progression is atomic, ownership-checked, and cannot skip/reverse. Attendance (`NotMarked|Present|Absent`) is embedded, persisted, ownership-checked, and does not permit invalid status jumps.
 - A patient may cancel only their own Pending appointment. Cancellation marks intent, attempts Stripe expiration, verifies session/payment state, then conditionally cancels/releases only if definitively unpaid. Paid/processing/uncertain outcomes are not cancelled or released; verified paid outcomes follow confirmation.
 - Expired unpaid Pending appointments cancel with payment remaining Unpaid. No confirmation can occur after Cancelled. Paid appointment cancellation/refunds are not supported.
@@ -212,11 +212,11 @@ Every protected route verifies JWT, loads current user, checks account status, r
 
 - Doctor analytics endpoint derives doctor identity from auth and uses MongoDB aggregation for total paid non-cancelled revenue, monthly volume, average rating, and appointment count.
 - Admin analytics covers revenue, users, active appointments (`Confirmed`+`In-Progress`), and top specialties.
-- **Demo records are included** in doctor analytics, Admin analytics, home-page metrics, and revenue calculations. Every display that includes demo data shows a clearly visible **“Includes demo data”** label; the API reports demo inclusion. This explicitly replaces any earlier exclusion rule.
+- **Demo records are included** in doctor analytics, Admin analytics, home-page metrics, and revenue calculations. Every display that includes demo data shows a clearly visible **â€œIncludes demo dataâ€** label; the API reports demo inclusion. This explicitly replaces any earlier exclusion rule.
 - Group monthly periods in `Asia/Dhaka`. Revenue excludes unpaid/cancelled appointments; no refunds exist.
 - Ratings come from real review documents; Top-Rated uses a minimum-review threshold and Bayesian score to avoid misleading low-volume rankings and displays review counts. Demo reviews are labelled.
 - Attendance embedded and audited through ownership-protected updates.
-- Reviews require Completed ownership, one per appointment, integer 1–5, optional comment.
+- Reviews require Completed ownership, one per appointment, integer 1â€“5, optional comment.
 
 ## 19. Environment variables and local development
 
@@ -235,97 +235,98 @@ Frontend: server-only `API_URL` for rewrite/server requests. No backend secrets 
 
 Every phase ends with both Vercel apps building and its listed checks run on the deployed pair, except that commits/pushes/deployments require explicit user approval. Verification is manual/temporary-command only; no test files.
 
-### Phase 1 — Workspace, design system, shell, initial home, first deployment
+### Phase 1 â€” Workspace, design system, shell, initial home, first deployment
 Dependencies: none.
 Deliverables: pnpm monorepo, tooling, Git init, env examples, Vercel config, design tokens, shadcn setup, responsive accessible header/footer, initial real-copy home with selective Motion, API foundation, pooled Mongo connection, health/readiness, safe error envelope, proxy wiring, no dead links.
 Planned commits (4): workspace scaffold; API/DB/health/error foundation; design system/shell/home; Vercel/proxy configuration.
 Verification: both builds/deploys, health/DB status, responsive nav/footer, focus/accessibility, no secrets or fabricated content.
 
-### Phase 2 — Email/password authentication, navigation auth, rate limiting
+### Phase 2 â€” Email/password authentication, navigation auth, rate limiting
 Dependencies: Phase 1.
 Deliverables: users/indexes, validation, password hashing, JWT cookie, origin checks, current-account status; patient/doctor registration only; explicit Admin seed script; any-HTTPS non-fetched registration image; Mongo atomic fixed-window limiter with TTL/hash/429; login/register/logout/me; auth-aware navbar/dropdown; logout toast.
 Planned commits (4): user/repository/security primitives; auth APIs/middleware/status; DB rate limiter; auth pages/navbar.
 Verification: deployed auth, refresh persistence, role restrictions, arbitrary HTTPS image no server fetch, suspended rejection, rate limits, no public Admin registration.
 
-### Phase 3 — Google OAuth and profile
+### Phase 3 â€” Google OAuth and profile
 Dependencies: Phase 2.
 Deliverables: official Google library, web-origin callback through proxy, state/nonce/PKCE, rate-limited start/callback, default PATIENT, no Admin/no auto-link, `/profile` whitelist, ImgBB avatar upload/validation.
 Planned commits (4): OAuth service/callback; Google UI/cookie integration; profile/ImgBB API; profile UI.
 Verification: deployed OAuth, no auto-link/Admin, replay rejection, profile ownership/whitelist, invalid image rejection.
 
-### Phase 4 — Taxonomy, public config, contact, demo map
+### Phase 4 â€” Taxonomy, public config, contact, demo map
 Dependencies: Phases 1 and 2 only.
 Deliverables: departments/conditions and public reads, six required departments, tickets, contact validation with Mongo rate limiting, public config, interactive OSM demo-coordinate map labelled as non-real, `/contact`, `/about` with labelled demo placeholders and no invented contacts/social links.
 Planned commits (4): taxonomy; tickets/rate limit/config; contact page/map; About placeholders/nav expansion.
 Verification: deployed form/tickets/429, interactive labelled map, no fake numbers/people/links.
 
-### Phase 5 — Doctor verification, GridFS, Admin review, badges
+### Phase 5 â€” Doctor verification, GridFS, Admin review, badges
 Dependencies: Phases 2 and 4.
 Deliverables: verification model/revisions/submit/reapply, eligibility guard, 4 MB content-validated GridFS docs, restricted doctor workspace, Admin review UI/API, audit, badge management separate from eligibility.
 Planned commits (4): verification/guard; GridFS; Admin review/audit; workspace/badge.
 Verification: deployed workflow, ownership, private document restrictions, revision conflicts, badge independence, pending/rejected denial.
 
-### Phase 6 — Slots, transactional schedule consistency, public availability
+### Phase 6 â€” Slots, transactional schedule consistency, public availability
 Dependencies: Phase 5.
 Deliverables: slot model/validation, BDT/modes, Dhaka/UTC handling, **MongoDB transactions around one `scheduleVersions` doc per doctor/date**, version increment + overlap check + mutation in one transaction/session, safe initial creation/duplicate-key handling, bounded retries on transient write conflicts, no bypass mutations; slot CRUD, clinic resolution, doctor UI, public availability.
 Planned commits (3): slot model/validation/schedule-version service; transactional overlap-safe CRUD; doctor/public UI.
 Verification: verify Atlas transaction support first; deployed transactional overlap and concurrent mutation checks, duplicate-key initialization, retry behavior, ownership, clinic consistency, held/booked mutation denial.
 
-### Phase 7 — Atomic booking, symptom notes, cleanup
+### Phase 7 â€” Atomic booking, symptom notes, cleanup
 Dependencies: Phase 6.
 Deliverables: preflight 409, atomic hold, unique active appointment, required restricted symptom note, 31-minute hold, bounded cleanup for holds with no payment/session creation, booking UI.
 Planned commits (3): appointment model/claim; cleanup; booking UI.
 Verification: concurrent one-winner/409, duplicate prevention, safe expiry-release only before session creation exists, symptom privacy.
 
-### Phase 8 — Stripe BDT Checkout, webhook, reconciliation, payment pages
+### Phase 8 â€” Stripe BDT Checkout, webhook, reconciliation, payment pages
 Dependencies: Phase 7; validate BDT first.
 Deliverables: attempt/session model, idempotent creation, `sessionCreationStartedAt` before Stripe, stored identical params, synchronized `expires_at`, card Checkout, raw signed webhook, shared reconciliation, uncertain/missing-session 24h handling/manual review, payment pages, booking checkout UI. Appointment status stays Paid/Unpaid only.
 Planned commits (4): payment service/BDT/session start; webhook/reconcile; cleanup/uncertainty; UI/pages.
 Verification: deployed Stripe test payment, no redirect confirmation, duplicate/delayed events, uncertain holds never released, old key manual review, raw signature, amounts/currency trusted.
 
-### Phase 9 — Patient dashboard, cancellation, payment history, receipts
+### Phase 9 â€” Patient dashboard, cancellation, payment history, receipts
 Dependencies: Phase 8.
 Deliverables: patient appointment/payment reads, guarded cancellation, dashboard, payment history, `pdf-lib` receipts.
 Planned commits (4): read APIs; cancellation; dashboard; receipts.
 Verification: ownership, Pending-only cancel, race safety, paid cancellation refusal, receipt authorization.
 
-### Phase 10 — Doctor queue, progression, attendance
+### Phase 10 â€” Doctor queue, progression, attendance
 Dependencies: Phase 9.
 Deliverables: eligible-only queue with own-visit history, strict progression, persisted attendance, UI.
 Planned commits (3): queue/history; progression/attendance; UI.
 Verification: own appointments only, no skipped transitions, persisted attendance, ineligible doctors denied.
 
-### Phase 11 — Clinical notes, prescriptions, downloads, reviews
+### Phase 11 â€” Clinical notes, prescriptions, downloads, reviews
 Dependencies: Phase 10.
 Deliverables: note/prescription records, doctor UI, Completed-only patient access, `pdf-lib` downloads, review uniqueness/service, patient review and doctor feedback UI.
 Planned commits (4): records/APIs; PDFs/downloads; reviews/service; UI.
 Verification: post-completion access only, cross-patient denial, duplicate review prevention, authorized PDFs.
 
-### Phase 12 — Analytics and user administration
+### Phase 12 â€” Analytics and user administration
 Dependencies: Phases 5 and 11.
-Deliverables: doctor/admin aggregation APIs/UI, demo-included calculations with visible label, user search/suspend/reactivate, PATIENT↔DOCTOR only, self/last-Admin safeguards, audit.
+Deliverables: doctor/admin aggregation APIs/UI, demo-included calculations with visible label, user search/suspend/reactivate, PATIENTâ†”DOCTOR only, self/last-Admin safeguards, audit.
 Planned commits (4): doctor analytics; admin analytics; user/role/audit services; UI.
 Verification: DB reconciliation, same-doctor auth identity, immediate suspension, no Admin grant/last-Admin loss, demo label.
+Note: Doctor analytics total count, monthly volume, and revenue use the same rule: Paid, non-cancelled appointments only.
 
-### Phase 13 — Admin platform operations
+### Phase 13 â€” Admin platform operations
 Dependencies: Phases 4, 11, 12.
 Deliverables: Admin bookings/payment views without clinical notes, tickets, taxonomy management, audit viewer, complete Admin navigation.
 Planned commits (3): booking/payment views; tickets/taxonomy; audit/navigation.
 Verification: Admin-only, private notes excluded, taxonomy effects, audited actions.
 
-### Phase 14 — AI Health Assistant
+### Phase 14 â€” AI Health Assistant
 Dependencies: Phases 2, 4, 5.
 Deliverables: Gemini backend safety service, structured validation/emergency override, DB-backed real doctor cards, Mongo rate limit, chat UI.
 Planned commits (3): Gemini/safety; recommendations/rate limit; UI.
 Verification: multi-turn/error handling, no diagnosis/prescription, emergency override, only eligible DB doctors, 429s, no key exposure.
 
-### Phase 15 — Public home, discovery, clinics, testimonials
+### Phase 15 â€” Public home, discovery, clinics, testimonials
 Dependencies: Phases 6, 11, 12, 13.
 Deliverables: full home (hero/search, labelled Top-Rated with threshold/Bayesian, departments, exact four steps, metrics incl. demo label, testimonial slider), discovery filters/sorts/lowest-open-slot-fee filtering/`.skip().limit()` pagination, clinics/departments, doctor profiles/booking links, final navigation.
 Planned commits (4): home; backend discovery; discovery/clinic/profile UI; state/navigation completion.
 Verification: correct database filters/pagination, ineligible exclusion, demo/label correctness, no fake stats, no dead routes after refresh.
 
-### Phase 16 — Demo dataset, hardening, documentation
+### Phase 16 â€” Demo dataset, hardening, documentation
 Dependencies: all prior phases.
 Deliverables: opt-in idempotent clearly labelled demo doctors/patients/slots/appointments/reviews/docs/payments sufficient for Top-Rated/testimonials; demo credentials documented only when seeded; end-to-end security/deployment fixes; complete README.
 Planned commits (3): demo seed/labels; integration fixes; README/deployment docs.
@@ -354,4 +355,5 @@ Verification: full deployed journey, demo analytics labels, demo source labels, 
 - Aggregations match DB; demo included where required and visibly labelled.
 - AI safety/real doctor cards/rate limit; contact/map demo labels; no fake numbers, social links, testimonials, metrics, or Lorem.
 - Both Vercel apps independently build; proxy/cookies/OAuth/raw webhook/uploads/refresh verified; no unexpected 404/504; README complete.
-- At least 32 meaningful commits naturally (planned 3–4 per phase across 16 phases, approximately 58 planned); no artificial/empty commits; no test files.
+- At least 32 meaningful commits naturally (planned 3â€“4 per phase across 16 phases, approximately 58 planned); no artificial/empty commits; no test files.
+
