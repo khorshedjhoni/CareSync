@@ -1,7 +1,14 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
-import { ChevronDown, LayoutDashboard, Loader2, LogOut, UserRound } from "lucide-react";
+import {
+  CalendarClock,
+  ChevronDown,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  UserRound,
+} from "lucide-react";
 
 import {
   DropdownMenu,
@@ -23,9 +30,16 @@ type UserMenuProps = {
 export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
   const dashboard =
     user.role === "ADMIN"
-      ? { href: "/dashboard/admin", label: "Admin dashboard" }
+      ? { href: "/dashboard/admin", label: "Dashboard" }
       : user.role === "DOCTOR"
-        ? { href: "/dashboard/operator", label: "Doctor dashboard" }
+        ? { href: "/dashboard/operator", label: "Dashboard" }
+        : { href: "/dashboard/patient", label: "Dashboard" };
+
+  const secondary =
+    user.role === "DOCTOR"
+      ? { href: "/dashboard/operator", label: "Queue" }
+      : user.role === "PATIENT"
+        ? { href: "/dashboard/patient", label: "Appointments" }
         : null;
 
   return (
@@ -70,11 +84,17 @@ export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {dashboard && (
+        <DropdownMenuItem asChild>
+          <Link href={dashboard.href}>
+            <LayoutDashboard aria-hidden="true" />
+            {dashboard.label}
+          </Link>
+        </DropdownMenuItem>
+        {secondary && (
           <DropdownMenuItem asChild>
-            <Link href={dashboard.href}>
-              <LayoutDashboard aria-hidden="true" />
-              {dashboard.label}
+            <Link href={secondary.href}>
+              <CalendarClock aria-hidden="true" />
+              {secondary.label}
             </Link>
           </DropdownMenuItem>
         )}
@@ -97,7 +117,7 @@ export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
           ) : (
             <LogOut aria-hidden="true" />
           )}
-          {loggingOut ? "Logging out…" : "Logout"}
+          {loggingOut ? "Logging out..." : "Logout"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
