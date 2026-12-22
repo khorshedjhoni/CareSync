@@ -8,6 +8,7 @@ import {
 } from "../users/user.validation.js";
 
 export const APPOINTMENT_CREATE_FIELDS = ["slotId", "symptomNote"] as const;
+export const APPOINTMENT_ATTENDANCE_FIELDS = ["attendance"] as const;
 
 export const MIN_SYMPTOM_NOTE_LENGTH = 10;
 export const MAX_SYMPTOM_NOTE_LENGTH = 2000;
@@ -93,6 +94,39 @@ export const validateAppointmentCreateInput: RequestHandler = (
 ) => {
   try {
     res.locals.validatedBody = parseAppointmentCreateInput(req.body);
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export type AppointmentAttendanceInput = {
+  attendance: "Present" | "Absent";
+};
+
+export function parseAppointmentAttendanceInput(
+  value: unknown,
+): AppointmentAttendanceInput {
+  const input = ensurePlainObject(value);
+  rejectUnknownFields(input, APPOINTMENT_ATTENDANCE_FIELDS);
+
+  if (input.attendance !== "Present" && input.attendance !== "Absent") {
+    throw validationError(
+      "Attendance must be Present or Absent.",
+      "attendance",
+    );
+  }
+
+  return { attendance: input.attendance };
+}
+
+export const validateAppointmentAttendanceInput: RequestHandler = (
+  _req,
+  res,
+  next,
+) => {
+  try {
+    res.locals.validatedBody = parseAppointmentAttendanceInput(_req.body);
     next();
   } catch (error) {
     next(error);

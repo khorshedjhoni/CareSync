@@ -581,3 +581,156 @@ export async function cancelMyPendingAppointment(
     (await appointmentRepository.findAppointmentById(cancelled._id)) ?? cancelled;
   return toAppointmentView(finalRecord);
 }
+
+
+export type DoctorQueueAppointmentView = AppointmentView & {
+  visitHistory: Array<{
+    id: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    status: AppointmentRecord["status"];
+    attendance: AppointmentRecord["attendance"];
+    symptomNote: string;
+  }>;
+};
+
+export type DoctorQueueResponse = {
+  appointments: DoctorQueueAppointmentView[];
+  totalAppointments: number;
+};
+
+function assertEligibleDoctorViewer(viewer: AuthenticatedUser): void {
+  if (viewer.role !== "DOCTOR") {
+    throw new AppError(403, "FORBIDDEN", "Only doctor accounts can access this resource.");
+  }
+}
+
+function toVisitHistoryItem(record: AppointmentRecord) {
+  return {
+    id: record._id.toHexString(),
+    date: record.date,
+    startTime: record.startTime,
+    endTime: record.endTime,
+    status: record.status,
+    attendance: record.attendance,
+    symptomNote: record.symptomNote,
+  };
+}
+
+export async function getDoctorQueue(
+  viewer: AuthenticatedUser,
+): Promise<DoctorQueueResponse> {
+  assertEligibleDoctorViewer(viewer);
+  await releaseExpiredHolds();
+
+  const records = await appointmentRepository.findAppointmentsByDoctorId(viewer.id);
+  const queueRecords = records.filter((record) =>
+    ["Confirmed", "In-Progress", "Completed"].includes(record.status),
+  );
+
+  const byPatient = new Map<string, AppointmentRecord[]>();
+  for (const record of records) {
+    const key = record.patientId.toHexString();
+    const list = byPatient.get(key) ?? [];
+    list.push(record);
+    byPatient.set(key, list);
+  }
+
+  const appointments = queueRecords
+    .map((record) => {
+      const history = (byPatient.get(record.patientId.toHexString()) ?? [])
+        .filter((item) => !item._id.equals(record._id))
+        .filter((item) => item.status !== "Pending")
+        .sort((a, b) => b.startAt.getTime() - a.startAt.getTime())
+        .slice(0, 10)
+        .map(toVisitHistoryItem);
+
+      return {
+        ...toAppointmentView(record),
+        visitHistory: history,
+      };
+    })
+    .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+
+  return {
+    appointments,
+    totalAppointments: records.length,
+  };
+}
+
+export async function startMyAppointment(
+  viewer: AuthenticatedUser,
+  appointmentId: ObjectId,
+): Promise<AppointmentView> {
+  assertEligibleDoctorViewer(viewer);
+  await releaseExpiredHolds();
+
+  const existing = await appointmentRepository.findAppointmentById(appointmentId);
+  if (!existing) {
+    throw new AppError(404, "NOT_FOUND", "This appointment does not exist.");
+  }
+  if (!existing.doctorId.equals(viewer.id)) {
+    throw new AppError(403, "FORBIDDEN", "You do not have permission to manage this appointment.");
+  }
+  if (existing.status !== "Confirmed") {
+    throw new AppError(409, "INVALID_APPOINTMENT_TRANSITION", "Only confirmed appointments can be started.");
+  }
+
+  const updated = await appointmentRepository.startAppointmentForDoctor(appointmentId, viewer.id, new Date());
+  if (!updated) {
+    throw new AppError(409, "INVALID_APPOINTMENT_TRANSITION", "This appointment could not be started. Refresh and try again.");
+  }
+  return toAppointmentView(updated);
+}
+
+export async function completeMyAppointment(
+  viewer: AuthenticatedUser,
+  appointmentId: ObjectId,
+): Promise<AppointmentView> {
+  assertEligibleDoctorViewer(viewer);
+  await releaseExpiredHolds();
+
+  const existing = await appointmentRepository.findAppointmentById(appointmentId);
+  if (!existing) {
+    throw new AppError(404, "NOT_FOUND", "This appointment does not exist.");
+  }
+  if (!existing.doctorId.equals(viewer.id)) {
+    throw new AppError(403, "FORBIDDEN", "You do not have permission to manage this appointment.");
+  }
+  if (existing.status !== "In-Progress") {
+    throw new AppError(409, "INVALID_APPOINTMENT_TRANSITION", "Only in-progress appointments can be completed.");
+  }
+
+  const updated = await appointmentRepository.completeAppointmentForDoctor(appointmentId, viewer.id, new Date());
+  if (!updated) {
+    throw new AppError(409, "INVALID_APPOINTMENT_TRANSITION", "This appointment could not be completed. Refresh and try again.");
+  }
+  return toAppointmentView(updated);
+}
+
+export async function markMyAppointmentAttendance(
+  viewer: AuthenticatedUser,
+  appointmentId: ObjectId,
+  attendance: "Present" | "Absent",
+): Promise<AppointmentView> {
+  assertEligibleDoctorViewer(viewer);
+  await releaseExpiredHolds();
+
+  const existing = await appointmentRepository.findAppointmentById(appointmentId);
+  if (!existing) {
+    throw new AppError(404, "NOT_FOUND", "This appointment does not exist.");
+  }
+  if (!existing.doctorId.equals(viewer.id)) {
+    throw new AppError(403, "FORBIDDEN", "You do not have permission to manage this appointment.");
+  }
+  if (!["Confirmed", "In-Progress", "Completed"].includes(existing.status)) {
+    throw new AppError(409, "INVALID_ATTENDANCE_UPDATE", "Attendance can only be marked for confirmed, in-progress, or completed appointments.");
+  }
+
+  const updated = await appointmentRepository.updateAttendanceForDoctor(appointmentId, viewer.id, attendance, new Date());
+  if (!updated) {
+    throw new AppError(409, "INVALID_ATTENDANCE_UPDATE", "Attendance could not be updated. Refresh and try again.");
+  }
+  return toAppointmentView(updated);
+}

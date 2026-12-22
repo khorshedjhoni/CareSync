@@ -1,10 +1,10 @@
-import express from "express";
+﻿import express from "express";
 
 import { isProduction } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { protectCookieMutations } from "./middleware/origin.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
-import { appointmentsRouter } from "./modules/appointments/appointment.routes.js";
+import { appointmentsRouter, doctorQueueRouter } from "./modules/appointments/appointment.routes.js";
 import { googleOAuthRouter } from "./modules/google-oauth/google-oauth.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { contactRouter } from "./modules/contact/contact.routes.js";
@@ -64,6 +64,7 @@ export function createApp(): express.Express {
   app.use("/api", contactRouter);
   app.use("/api/public/config", publicConfigRouter);
   app.use("/api/doctor", doctorVerificationRouter);
+  app.use("/api/doctor", doctorQueueRouter);
   app.use("/api/slots", slotsRouter);
   app.use("/api/appointments", appointmentsRouter);
   app.use("/api/payments", paymentsRouter);

@@ -56,6 +56,87 @@ export async function findAppointmentsByPatientId(
     .toArray();
 }
 
+export async function findAppointmentsByDoctorId(
+  doctorId: ObjectId,
+): Promise<AppointmentRecord[]> {
+  const collection = await appointmentsCollection();
+  return collection
+    .find({ doctorId })
+    .sort({ startAt: 1, createdAt: 1 })
+    .toArray();
+}
+
+export async function startAppointmentForDoctor(
+  appointmentId: ObjectId,
+  doctorId: ObjectId,
+  now: Date,
+): Promise<AppointmentRecord | null> {
+  const collection = await appointmentsCollection();
+  return collection.findOneAndUpdate(
+    {
+      _id: appointmentId,
+      doctorId,
+      status: "Confirmed",
+      paymentStatus: "Paid",
+    },
+    {
+      $set: {
+        status: "In-Progress",
+        startedAt: now,
+        updatedAt: now,
+      },
+    },
+    { returnDocument: "after" },
+  );
+}
+
+export async function completeAppointmentForDoctor(
+  appointmentId: ObjectId,
+  doctorId: ObjectId,
+  now: Date,
+): Promise<AppointmentRecord | null> {
+  const collection = await appointmentsCollection();
+  return collection.findOneAndUpdate(
+    {
+      _id: appointmentId,
+      doctorId,
+      status: "In-Progress",
+      paymentStatus: "Paid",
+    },
+    {
+      $set: {
+        status: "Completed",
+        completedAt: now,
+        updatedAt: now,
+      },
+    },
+    { returnDocument: "after" },
+  );
+}
+
+export async function updateAttendanceForDoctor(
+  appointmentId: ObjectId,
+  doctorId: ObjectId,
+  attendance: "Present" | "Absent",
+  now: Date,
+): Promise<AppointmentRecord | null> {
+  const collection = await appointmentsCollection();
+  return collection.findOneAndUpdate(
+    {
+      _id: appointmentId,
+      doctorId,
+      status: { $in: ["Confirmed", "In-Progress", "Completed"] },
+    },
+    {
+      $set: {
+        attendance,
+        updatedAt: now,
+      },
+    },
+    { returnDocument: "after" },
+  );
+}
+
 export async function hasPaymentAttemptForHold(
   hold: {
     appointmentId: ObjectId | null;
