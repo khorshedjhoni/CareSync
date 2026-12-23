@@ -9,9 +9,16 @@ export type PublicEmergencyInfo = {
   address: string | null;
 };
 
+export type PublicSocialLinks = {
+  xUrl: string;
+  facebookUrl: string;
+  whatsappUrl: string;
+};
+
 export type PublicConfig = {
   contact: PublicContactInfo;
   emergency: PublicEmergencyInfo;
+  social: PublicSocialLinks;
 };
 
 export type PublicConfigResponse = {
