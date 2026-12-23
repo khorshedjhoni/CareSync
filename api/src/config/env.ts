@@ -28,6 +28,28 @@ function readAppOrigin(value: string | undefined): string {
   return url.origin;
 }
 
+function readOptionalHttpsUrl(name: string, value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+
+  let url: URL;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    console.warn(`[config] Ignoring invalid ${name} (expected absolute https URL); using fallback.`);
+    return undefined;
+  }
+
+  if (url.protocol !== "https:" || url.username || url.password) {
+    console.warn(`[config] Ignoring invalid ${name} (expected absolute https URL); using fallback.`);
+    return undefined;
+  }
+
+  return url.toString();
+}
+
 export const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: readPort(process.env.PORT),
@@ -50,6 +72,9 @@ export const env = Object.freeze({
   publicContactAddress: process.env.PUBLIC_CONTACT_ADDRESS?.trim() || undefined,
   publicEmergencyPhone: process.env.PUBLIC_EMERGENCY_PHONE?.trim() || undefined,
   publicEmergencyAddress: process.env.PUBLIC_EMERGENCY_ADDRESS?.trim() || undefined,
+  publicSocialXUrl: readOptionalHttpsUrl("PUBLIC_SOCIAL_X_URL", process.env.PUBLIC_SOCIAL_X_URL),
+  publicSocialFacebookUrl: readOptionalHttpsUrl("PUBLIC_SOCIAL_FACEBOOK_URL", process.env.PUBLIC_SOCIAL_FACEBOOK_URL),
+  publicSocialWhatsappUrl: readOptionalHttpsUrl("PUBLIC_SOCIAL_WHATSAPP_URL", process.env.PUBLIC_SOCIAL_WHATSAPP_URL),
 });
 
 export function isProduction(): boolean {

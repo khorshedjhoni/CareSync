@@ -139,6 +139,9 @@ The browser uses same-origin `/api/*`; Next.js rewrites/proxies to `API_URL`.
 | `PUBLIC_CONTACT_ADDRESS` | No | Public contact address |
 | `PUBLIC_EMERGENCY_PHONE` | No | Public emergency phone |
 | `PUBLIC_EMERGENCY_ADDRESS` | No | Public emergency address |
+| `PUBLIC_SOCIAL_X_URL` | No | Optional https URL for footer X icon (defaults to `https://x.com` if unset) |
+| `PUBLIC_SOCIAL_FACEBOOK_URL` | No | Optional https URL for footer Facebook icon (defaults to `https://facebook.com` if unset) |
+| `PUBLIC_SOCIAL_WHATSAPP_URL` | No | Optional https URL for footer WhatsApp icon (defaults to `https://wa.me` if unset) |
 | `DEMO_SEED_CONFIRM` | Demo seed only | Must be `true` to run demo seed |
 | `DEMO_DOCTOR_PASSWORD` | Demo seed only | Password for seeded demo doctors |
 | `DEMO_PATIENT_PASSWORD` | Demo seed only | Password for seeded demo patients |
