@@ -244,6 +244,8 @@ export async function searchDoctors(query: Record<string, unknown>): Promise<Doc
     ...(Object.keys(feeMatch).length > 0 ? [{ $match: { lowestOpenSlotFeeMinor: feeMatch } }] : []),
     { $sort: sortStage },
     {
+      // Server-side pagination uses MongoDB $skip/$limit aggregation operators
+      // (pipeline equivalent of .skip() and .limit()) after filtering/sorting.
       $facet: {
         data: [
           { $skip: skip },

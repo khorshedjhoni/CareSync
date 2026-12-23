@@ -29,6 +29,10 @@ CareSync is a healthcare appointment and doctor-management platform for patients
 - **Admin:** doctor application review (approve/reject with feedback), verification badge grant/remove (badge does not affect eligibility), user search/suspend/reactivate/role change (PATIENT↔DOCTOR only), bookings/payments/tickets/taxonomy/audit logs, analytics.
 - **Safety/integrity:** server-side validation/authorization/ownership checks, MongoDB atomic booking reservation (no double-booking), Stripe webhook signature + server-side verification, rate limiting (MongoDB-backed), private document access control, no browser secrets.
 
+## API notes
+
+- Doctor search (`GET /api/doctors`) uses server-side pagination with MongoDB `$skip` and `$limit` operators in the aggregation pipeline (the pipeline equivalent of `.skip()` and `.limit()`), after filtering and sorting.
+
 ## Repository structure
 
 ```text
