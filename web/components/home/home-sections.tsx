@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Building2, Loader2, MapPin, Quote, Star, Stethoscope } from "lucide-react";
+import { ArrowRight, Building2, Info, Loader2, Mail, MapPin, Quote, Star, Stethoscope, User } from "lucide-react";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
 import { apiRequest, getApiErrorMessage } from "@/lib/api";
 import { formatBdtFromMinor } from "@/lib/slot-types";
@@ -231,6 +232,74 @@ export function TestimonialsSection() {
             </div>
           </article>
         )}
+      </div>
+    </section>
+  );
+}
+
+export function QuickLinksSection() {
+  const { status } = useAuth();
+  const profileHref = status === "authenticated" ? "/profile" : "/login?next=%2Fprofile";
+
+  const links = [
+    {
+      title: "Find Specialists",
+      description: "Search & book doctors",
+      href: "/find-specialists",
+      icon: Stethoscope,
+    },
+    {
+      title: "About Us",
+      description: "Our mission & vision",
+      href: "/about",
+      icon: Info,
+    },
+    {
+      title: "Contact",
+      description: "Get in touch",
+      href: "/contact",
+      icon: Mail,
+    },
+    {
+      title: "My Profile",
+      description: "Manage your account",
+      href: profileHref,
+      icon: User,
+    },
+  ] as const;
+
+  return (
+    <section className="py-8 sm:py-10" aria-labelledby="quick-links-title">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Quick links</p>
+          <h2 id="quick-links-title" className="mt-2 font-heading text-2xl leading-tight tracking-[-0.02em] text-foreground sm:text-3xl">
+            Explore CareSync
+          </h2>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {links.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="group flex h-full flex-col items-center justify-center rounded-2xl border border-border bg-card p-4 text-center shadow-sm shadow-foreground/[0.03] transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                <span className="grid size-10 place-items-center rounded-xl bg-accent/70 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Icon className="size-6" aria-hidden="true" />
+                </span>
+                <span className="mt-3 block text-sm font-semibold leading-tight tracking-[-0.01em] text-foreground sm:text-base">
+                  {item.title}
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                  {item.description}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

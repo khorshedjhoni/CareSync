@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { Hero } from "@/components/hero";
-import { DepartmentsSection, MetricsSection, TestimonialsSection, TopRatedDoctorsSection } from "@/components/home/home-sections";
+import { DepartmentsSection, MetricsSection, QuickLinksSection, TestimonialsSection, TopRatedDoctorsSection } from "@/components/home/home-sections";
 import { Button } from "@/components/ui/button";
 
 const principles = [
@@ -168,6 +168,7 @@ export default function HomePage() {
 
       <MetricsSection />
       <TestimonialsSection />
+      <QuickLinksSection />
 
       <section id="our-approach" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16">
