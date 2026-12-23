@@ -10,7 +10,9 @@
     "db:setup": "tsx src/scripts/setup-db.ts",
     "seed:admin": "tsx src/scripts/seed-admin.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "seed:demo": "tsx src/scripts/seed-demo.ts",
+    "cleanup:demo": "tsx src/scripts/cleanup-demo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
