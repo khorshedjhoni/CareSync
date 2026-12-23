@@ -1,4 +1,4 @@
-import type { Db } from "mongodb";
+import type { Db, IndexDescription } from "mongodb";
 
 import { APPOINTMENTS_COLLECTION } from "../modules/appointments/appointment.repository.js";
 import { PAYMENTS_COLLECTION } from "../modules/payments/payment.repository.js";
@@ -9,12 +9,44 @@ import { RATE_LIMITS_COLLECTION } from "../modules/rate-limit/rate-limit.reposit
 import { SCHEDULE_VERSIONS_COLLECTION } from "../modules/slots/schedule.repository.js";
 import { SLOTS_COLLECTION } from "../modules/slots/slot.repository.js";
 import { USERS_COLLECTION } from "../modules/users/users.repository.js";
-import type { UserDocument } from "../modules/users/user.types.js";
 import { CONSULTATION_NOTES_COLLECTION, PRESCRIPTIONS_COLLECTION } from "../modules/clinical/clinical.repository.js";
 import { REVIEWS_COLLECTION } from "../modules/reviews/review.repository.js";
 
+
+async function ensureIndexes(
+  database: Db,
+  collectionName: string,
+  indexes: IndexDescription[],
+): Promise<void> {
+  const collection = database.collection(collectionName);
+  const existing = await collection.indexes();
+  const existingByName = new Map(existing.map((index) => [index.name, index as Record<string, unknown>]));
+
+  for (const index of indexes) {
+    const name = index.name;
+    if (!name) {
+      await collection.createIndexes([index]);
+      continue;
+    }
+
+    const current = existingByName.get(name);
+    if (current) {
+      const sameKey = JSON.stringify(current.key) === JSON.stringify(index.key);
+      const sameUnique = Boolean(current.unique) === Boolean(index.unique);
+      const sameSparse = Boolean(current.sparse) === Boolean(index.sparse);
+      const samePartial = JSON.stringify(current.partialFilterExpression ?? null) === JSON.stringify(index.partialFilterExpression ?? null);
+      const sameExpire = (current.expireAfterSeconds ?? null) === (index.expireAfterSeconds ?? null);
+      if (sameKey && sameUnique && sameSparse && samePartial && sameExpire) {
+        continue;
+      }
+      await collection.dropIndex(name);
+    }
+
+    await collection.createIndexes([index]);
+  }
+}
 export async function ensureUsersIndexes(database: Db): Promise<void> {
-  await database.collection<UserDocument>(USERS_COLLECTION).createIndexes([
+  await ensureIndexes(database, USERS_COLLECTION,[
     {
       key: { email: 1 },
       name: "users_email_unique",
@@ -24,7 +56,7 @@ export async function ensureUsersIndexes(database: Db): Promise<void> {
       key: { googleSub: 1 },
       name: "users_google_sub_unique",
       unique: true,
-      sparse: true,
+      partialFilterExpression: { googleSub: { $type: "string" } },
     },
     {
       key: { role: 1, accountStatus: 1 },
@@ -41,7 +73,7 @@ export async function ensureUsersIndexes(database: Db): Promise<void> {
 }
 
 export async function ensureRateLimitIndexes(database: Db): Promise<void> {
-  await database.collection(RATE_LIMITS_COLLECTION).createIndexes([
+  await ensureIndexes(database, RATE_LIMITS_COLLECTION,[
     {
       key: { expiresAt: 1 },
       name: "rate_limits_expires_at_ttl",
@@ -51,9 +83,7 @@ export async function ensureRateLimitIndexes(database: Db): Promise<void> {
 }
 
 export async function ensureTaxonomyIndexes(database: Db): Promise<void> {
-  await database
-    .collection(DEPARTMENTS_COLLECTION)
-    .createIndexes([
+  await ensureIndexes(database, DEPARTMENTS_COLLECTION,[
       {
         key: { slug: 1 },
         name: "departments_slug_unique",
@@ -61,9 +91,7 @@ export async function ensureTaxonomyIndexes(database: Db): Promise<void> {
       },
     ]);
 
-  await database
-    .collection(CONDITIONS_COLLECTION)
-    .createIndexes([
+  await ensureIndexes(database, CONDITIONS_COLLECTION,[
       {
         key: { slug: 1 },
         name: "conditions_slug_unique",
@@ -77,7 +105,7 @@ export async function ensureTaxonomyIndexes(database: Db): Promise<void> {
 }
 
 export async function ensureSupportTicketIndexes(database: Db): Promise<void> {
-  await database.collection(SUPPORT_TICKETS_COLLECTION).createIndexes([
+  await ensureIndexes(database, SUPPORT_TICKETS_COLLECTION,[
     {
       key: { status: 1, createdAt: 1 },
       name: "support_tickets_status_created",
@@ -90,7 +118,7 @@ export async function ensureSupportTicketIndexes(database: Db): Promise<void> {
 }
 
 export async function ensureAuditLogIndexes(database: Db): Promise<void> {
-  await database.collection("auditLogs").createIndexes([
+  await ensureIndexes(database, "auditLogs",[
     {
       key: { targetType: 1, targetId: 1 },
       name: "audit_logs_target",
@@ -103,7 +131,7 @@ export async function ensureAuditLogIndexes(database: Db): Promise<void> {
 }
 
 export async function ensureDoctorVerificationIndexes(database: Db): Promise<void> {
-  await database.collection(LICENSE_DOCUMENTS_COLLECTION).createIndexes([
+  await ensureIndexes(database, LICENSE_DOCUMENTS_COLLECTION,[
     {
       key: { ownerId: 1, uploadedAt: -1 },
       name: "license_documents_owner_uploaded",
@@ -112,7 +140,7 @@ export async function ensureDoctorVerificationIndexes(database: Db): Promise<voi
 }
 
 export async function ensureSlotIndexes(database: Db): Promise<void> {
-  await database.collection(SLOTS_COLLECTION).createIndexes([
+  await ensureIndexes(database, SLOTS_COLLECTION,[
     {
       key: { doctorId: 1, date: 1, status: 1 },
       name: "slots_doctor_date_status",
@@ -131,7 +159,7 @@ export async function ensureSlotIndexes(database: Db): Promise<void> {
     },
   ]);
 
-  await database.collection(SCHEDULE_VERSIONS_COLLECTION).createIndexes([
+  await ensureIndexes(database, SCHEDULE_VERSIONS_COLLECTION,[
     {
       key: { doctorId: 1, date: 1 },
       name: "schedule_versions_doctor_date_unique",
@@ -141,7 +169,7 @@ export async function ensureSlotIndexes(database: Db): Promise<void> {
 }
 
 export async function ensureAppointmentIndexes(database: Db): Promise<void> {
-  await database.collection(APPOINTMENTS_COLLECTION).createIndexes([
+  await ensureIndexes(database, APPOINTMENTS_COLLECTION,[
     {
       key: { activeSlotId: 1 },
       name: "appointments_active_slot_unique",
@@ -172,7 +200,7 @@ export async function ensureAppointmentIndexes(database: Db): Promise<void> {
 }
 
 export async function ensurePaymentIndexes(database: Db): Promise<void> {
-  await database.collection(PAYMENTS_COLLECTION).createIndexes([
+  await ensureIndexes(database, PAYMENTS_COLLECTION,[
     {
       key: { appointmentId: 1, createdAt: -1 },
       name: "payments_appointment_created",
@@ -181,7 +209,7 @@ export async function ensurePaymentIndexes(database: Db): Promise<void> {
       key: { stripeSessionId: 1 },
       name: "payments_stripe_session_unique",
       unique: true,
-      sparse: true,
+      partialFilterExpression: { stripeSessionId: { $type: "string" } },
     },
     {
       key: { reservationId: 1 },
@@ -199,18 +227,18 @@ export async function ensurePaymentIndexes(database: Db): Promise<void> {
 }
 
 export async function ensureClinicalIndexes(database: Db): Promise<void> {
-  await database.collection(CONSULTATION_NOTES_COLLECTION).createIndexes([
+  await ensureIndexes(database, CONSULTATION_NOTES_COLLECTION,[
     { key: { appointmentId: 1 }, name: "consultation_notes_appointment_unique", unique: true },
     { key: { doctorId: 1, updatedAt: -1 }, name: "consultation_notes_doctor_updated" },
   ]);
-  await database.collection(PRESCRIPTIONS_COLLECTION).createIndexes([
+  await ensureIndexes(database, PRESCRIPTIONS_COLLECTION,[
     { key: { appointmentId: 1 }, name: "prescriptions_appointment_unique", unique: true },
     { key: { doctorId: 1, updatedAt: -1 }, name: "prescriptions_doctor_updated" },
   ]);
 }
 
 export async function ensureReviewIndexes(database: Db): Promise<void> {
-  await database.collection(REVIEWS_COLLECTION).createIndexes([
+  await ensureIndexes(database, REVIEWS_COLLECTION,[
     { key: { appointmentId: 1 }, name: "reviews_appointment_unique", unique: true },
     { key: { doctorId: 1, createdAt: -1 }, name: "reviews_doctor_created" },
     { key: { patientId: 1, createdAt: -1 }, name: "reviews_patient_created" },
