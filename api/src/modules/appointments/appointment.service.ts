@@ -194,6 +194,25 @@ export async function createAppointment(
         );
       }
 
+      // Explicit conflict check (brief requires Confirmed-status verification before save).
+      // The atomic slot claim + unique active-slot index remain the final protection.
+      const conflictingAppointment =
+        await appointmentRepository.findConflictingDoctorAppointment(
+          {
+            doctorId: doctor._id,
+            startAt: slot.startAt,
+            endAt: slot.endAt,
+          },
+          session,
+        );
+      if (conflictingAppointment) {
+        throw new AppError(
+          409,
+          "SLOT_UNAVAILABLE",
+          "This doctor already has a confirmed appointment for this time. Refresh availability and choose another slot.",
+        );
+      }
+
       const appointmentId = new ObjectId();
       const reservationId = randomUUID();
       const holdExpiresAt = new Date(now.getTime() + HOLD_DURATION_MS);

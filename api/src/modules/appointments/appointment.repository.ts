@@ -66,6 +66,26 @@ export async function findAppointmentsByDoctorId(
     .toArray();
 }
 
+export async function findConflictingDoctorAppointment(
+  input: {
+    doctorId: ObjectId;
+    startAt: Date;
+    endAt: Date;
+  },
+  session: ClientSession,
+): Promise<{ _id: ObjectId } | null> {
+  const collection = await appointmentsCollection();
+  return collection.findOne(
+    {
+      doctorId: input.doctorId,
+      status: { $in: ["Confirmed", "In-Progress"] },
+      startAt: { $lt: input.endAt },
+      endAt: { $gt: input.startAt },
+    },
+    { session, projection: { _id: 1 } },
+  );
+}
+
 export async function startAppointmentForDoctor(
   appointmentId: ObjectId,
   doctorId: ObjectId,

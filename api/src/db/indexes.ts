@@ -185,6 +185,10 @@ export async function ensureAppointmentIndexes(database: Db): Promise<void> {
       name: "appointments_doctor_start",
     },
     {
+      key: { doctorId: 1, status: 1, startAt: 1, endAt: 1 },
+      name: "appointments_doctor_status_time",
+    },
+    {
       key: { status: 1, holdExpiresAt: 1 },
       name: "appointments_status_hold_expires",
     },
