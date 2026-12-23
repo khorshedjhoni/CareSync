@@ -27,6 +27,7 @@ import {
   timingSafeStringEqual,
   type GoogleOAuthFlow,
 } from "./google-oauth.flow.js";
+import type { UserRole } from "../users/user.types.js";
 
 const GOOGLE_OAUTH_SCOPE = ["openid", "email", "profile"];
 const GOOGLE_ISSUERS = new Set([
@@ -113,6 +114,47 @@ function deriveDisplayName(rawName: unknown, email: string): string {
   }
 
   return "CareSync Patient";
+}
+
+function dashboardPathForRole(role: UserRole): string {
+  switch (role) {
+    case "ADMIN":
+      return "/dashboard/admin";
+    case "DOCTOR":
+      return "/dashboard/operator";
+    case "PATIENT":
+    default:
+      return "/dashboard/patient";
+  }
+}
+
+function dashboardRoleForPath(path: string): UserRole | null {
+  const withoutHash = path.split("#", 1)[0] ?? path;
+  const pathname = withoutHash.split("?", 1)[0] ?? "/";
+  const safePath = pathname || "/";
+  if (safePath === "/dashboard/admin" || safePath.startsWith("/dashboard/admin/")) {
+    return "ADMIN";
+  }
+  if (safePath === "/dashboard/operator" || safePath.startsWith("/dashboard/operator/")) {
+    return "DOCTOR";
+  }
+  if (safePath === "/dashboard/patient" || safePath.startsWith("/dashboard/patient/")) {
+    return "PATIENT";
+  }
+  return null;
+}
+
+function resolveReturnToForRole(role: UserRole, returnTo: string): string {
+  if (!returnTo || returnTo === "/") {
+    return dashboardPathForRole(role);
+  }
+
+  const dashboardRole = dashboardRoleForPath(returnTo);
+  if (dashboardRole) {
+    return dashboardRole === role ? returnTo : dashboardPathForRole(role);
+  }
+
+  return returnTo;
 }
 
 function assertUserCanUseGoogle(user: UserDocument): void {
@@ -344,6 +386,6 @@ export async function completeGoogleOAuth(
 
   return {
     session: createSessionForUser(user),
-    returnTo: input.flow.returnTo,
+    returnTo: resolveReturnToForRole(user.role, input.flow.returnTo),
   };
 }

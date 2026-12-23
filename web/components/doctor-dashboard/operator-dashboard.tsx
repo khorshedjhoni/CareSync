@@ -12,6 +12,7 @@ import { DoctorSlotsWorkspace } from "@/components/doctor-dashboard/doctor-slots
 import { DoctorVerificationWorkspace } from "@/components/doctor-verification/verification-workspace";
 import { Button } from "@/components/ui/button";
 import { apiRequest, getApiErrorMessage } from "@/lib/api";
+import { dashboardPathForRole } from "@/lib/auth-redirect";
 import type { DoctorApplication } from "@/lib/doctor-verification-types";
 
 export function OperatorDashboard() {
@@ -50,7 +51,12 @@ export function OperatorDashboard() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.replace("/login");
+      router.replace("/login?next=%2Fdashboard%2Foperator");
+      return;
+    }
+
+    if (status === "authenticated" && user && user.role !== "DOCTOR") {
+      router.replace(dashboardPathForRole(user.role));
       return;
     }
 
@@ -116,10 +122,11 @@ export function OperatorDashboard() {
   if (!user || user.role !== "DOCTOR") {
     return (
       <div
-        role="alert"
-        className="rounded-[2rem] border border-destructive/25 bg-destructive/10 px-6 py-10 text-center text-sm leading-6 text-destructive"
+        role="status"
+        className="flex items-center justify-center gap-2.5 rounded-[2rem] border border-border bg-card px-6 py-12 text-sm text-muted-foreground"
       >
-        This dashboard is available to doctor accounts only.
+        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        Redirecting to your dashboard...
       </div>
     );
   }

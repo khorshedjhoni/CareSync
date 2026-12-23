@@ -16,6 +16,7 @@ import {
   getApiErrorField,
   getApiErrorMessage,
 } from "@/lib/api";
+import { resolvePostAuthRedirect } from "@/lib/auth-redirect";
 
 type LoginFormProps = {
   oauthErrorMessage?: string | null;
@@ -26,7 +27,7 @@ export function LoginForm({
   oauthErrorMessage = null,
   redirectTo = "/",
 }: LoginFormProps) {
-  const { login, status } = useAuth();
+  const { login, status, user } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,10 +36,10 @@ export function LoginForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (status === "authenticated") {
-      router.replace(redirectTo);
+    if (status === "authenticated" && user) {
+      router.replace(resolvePostAuthRedirect(user.role, redirectTo));
     }
-  }, [status, router, redirectTo]);
+  }, [status, user, router, redirectTo]);
 
   function clearFieldError(field: string) {
     setFieldErrors((current) => {
@@ -76,7 +77,7 @@ export function LoginForm({
     try {
       const user = await login({ email: email.trim(), password });
       toast.success(`Welcome back, ${user.name}.`);
-      router.replace(redirectTo);
+      router.replace(resolvePostAuthRedirect(user.role, redirectTo));
     } catch (error) {
       const message = getApiErrorMessage(
         error,

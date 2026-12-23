@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -27,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { ApiError, apiRequest, getApiErrorMessage } from "@/lib/api";
 import type { Appointment } from "@/lib/appointment-types";
+import { dashboardPathForRole } from "@/lib/auth-redirect";
 import type { Review } from "@/lib/clinical-types";
 import type { PaymentHistoryItem } from "@/lib/payment-types";
 import {
@@ -85,8 +85,13 @@ export function PatientDashboard() {
   useEffect(() => {
     if (status === "unauthenticated") {
       router.replace("/login?next=%2Fdashboard%2Fpatient");
+      return;
     }
-  }, [status, router]);
+
+    if (status === "authenticated" && user && user.role !== "PATIENT") {
+      router.replace(dashboardPathForRole(user.role));
+    }
+  }, [status, user, router]);
 
   async function load() {
     setLoadState("loading");
@@ -281,10 +286,9 @@ export function PatientDashboard() {
 
   if (user?.role !== "PATIENT") {
     return (
-      <div className="rounded-[2rem] border border-border bg-card p-8 text-center">
-        <h1 className="font-heading text-2xl text-foreground">Patient dashboard</h1>
-        <p className="mt-2 text-sm text-muted-foreground">This area is available to patient accounts.</p>
-        <Button asChild className="mt-4"><Link href="/">Go home</Link></Button>
+      <div role="status" className="flex items-center justify-center gap-2.5 rounded-[2rem] border border-border bg-card px-6 py-16 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        Redirecting to your dashboard...
       </div>
     );
   }

@@ -9,6 +9,7 @@ import { AdminTaxonomyPanel } from "@/components/admin/admin-taxonomy";
 import { AdminTicketsPanel } from "@/components/admin/admin-tickets";
 import { AdminUserManagement } from "@/components/admin/admin-user-management";
 import { AdminVerificationReview } from "@/components/admin/verification-review";
+import { DashboardRoleGuard } from "@/components/auth/dashboard-role-guard";
 
 export const metadata: Metadata = {
   title: "Admin dashboard",
@@ -29,6 +30,7 @@ const navItems = [
 
 export default function AdminDashboardPage() {
   return (
+    <DashboardRoleGuard allowedRole="ADMIN">
     <section aria-labelledby="admin-dashboard-title" className="relative isolate overflow-hidden border-b border-border/70 py-14 sm:py-20">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(135deg,var(--background)_28%,color-mix(in_oklch,var(--accent)_42%,var(--background))_100%)]" aria-hidden="true" />
       <div className="pointer-events-none absolute -top-32 -right-24 -z-10 size-[28rem] rounded-full bg-accent/60 blur-3xl" aria-hidden="true" />
@@ -62,5 +64,6 @@ export default function AdminDashboardPage() {
         </div>
       </div>
     </section>
+    </DashboardRoleGuard>
   );
 }
