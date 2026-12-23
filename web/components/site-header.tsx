@@ -119,7 +119,7 @@ export function SiteHeader() {
                 <Link href="/login">Sign in</Link>
               </Button>
               <Button asChild size="sm">
-                <Link href="/register">Create account</Link>
+                <Link href="/register">Register</Link>
               </Button>
             </div>
           )}
@@ -245,7 +245,7 @@ export function SiteHeader() {
                   <div className="mt-4 grid gap-2">
                     <SheetClose asChild>
                       <Button asChild className="w-full">
-                        <Link href="/register">Create account</Link>
+                        <Link href="/register">Register</Link>
                       </Button>
                     </SheetClose>
                     <SheetClose asChild>
