@@ -204,8 +204,8 @@ These are demonstration credentials only. Do not use them as production credenti
 ```bash
 # in api/.env or shell env (use strong demo-only values; do not reuse real passwords)
 DEMO_SEED_CONFIRM=true
-DEMO_DOCTOR_PASSWORD=Jhoni400100
-DEMO_PATIENT_PASSWORD=Jhoni400100
+DEMO_DOCTOR_PASSWORD=Jhoni400200
+DEMO_PATIENT_PASSWORD=Jhoni400400
 pnpm --filter @caresync/api seed:demo
 ```
 
