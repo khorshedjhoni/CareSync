@@ -7,9 +7,9 @@ import type {
   PublicDepartment,
 } from "./taxonomy.types.js";
 import {
+  findActiveDepartments,
   findConditionBySlug,
   findDepartmentBySlug,
-  findDepartments,
   findConditions,
   insertCondition,
   insertDepartment,
@@ -157,13 +157,13 @@ const DEFAULT_CONDITIONS: readonly ConditionSeedDefinition[] = [
 ];
 
 export async function listDepartments(): Promise<PublicDepartment[]> {
-  const departments = await findDepartments();
+  const departments = await findActiveDepartments();
   return departments.map(toPublicDepartment);
 }
 
 export async function listConditions(): Promise<PublicCondition[]> {
   const conditions = await findConditions();
-  return conditions.map(toPublicCondition);
+  return conditions.filter((condition) => condition.active).map(toPublicCondition);
 }
 
 export async function seedDefaultTaxonomy(): Promise<{

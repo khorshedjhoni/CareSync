@@ -8,6 +8,10 @@ import { AppError } from "../../lib/http-error.js";
 import { parseObjectIdParam } from "../../lib/object-id.js";
 import { ensurePlainObject, rejectUnknownFields, validationError } from "../users/user.validation.js";
 import { insertAuditLog } from "../audit/audit.repository.js";
+import type {
+  ConditionDocument,
+  DepartmentDocument,
+} from "../taxonomy/taxonomy.types.js";
 import {
   findConditions,
   findDepartmentById,
@@ -83,6 +87,106 @@ function parseConditionInput(value: unknown) {
   return { name, slug, description, active, ordering, departmentId: new ObjectId(departmentIdRaw) };
 }
 
+function parseDepartmentUpdate(
+  value: unknown,
+): Partial<
+  Pick<DepartmentDocument, "name" | "slug" | "description" | "active" | "ordering">
+> {
+  const input = ensurePlainObject(value);
+  rejectUnknownFields(input, [
+    "name",
+    "slug",
+    "description",
+    "active",
+    "ordering",
+  ]);
+  const updates: Partial<
+    Pick<DepartmentDocument, "name" | "slug" | "description" | "active" | "ordering">
+  > = {};
+
+  if (Object.hasOwn(input, "name")) {
+    updates.name = asString(input.name, "name");
+  }
+  if (Object.hasOwn(input, "slug")) {
+    const slug = slugify(asString(input.slug, "slug"));
+    if (!slug) throw validationError("Slug is required.", "slug");
+    updates.slug = slug;
+  }
+  if (Object.hasOwn(input, "description")) {
+    updates.description = asString(input.description, "description", false);
+  }
+  if (Object.hasOwn(input, "active")) {
+    updates.active = asBool(input.active, "active", true);
+  }
+  if (Object.hasOwn(input, "ordering")) {
+    updates.ordering = asInt(input.ordering, "ordering", 0);
+  }
+  if (Object.keys(updates).length === 0) {
+    throw validationError("Provide at least one field to update.");
+  }
+  return updates;
+}
+
+function parseConditionUpdate(
+  value: unknown,
+): Partial<
+  Pick<
+    ConditionDocument,
+    "name" | "slug" | "description" | "active" | "ordering" | "departmentId"
+  >
+> {
+  const input = ensurePlainObject(value);
+  rejectUnknownFields(input, [
+    "name",
+    "slug",
+    "description",
+    "active",
+    "ordering",
+    "departmentId",
+  ]);
+  const updates: Partial<
+    Pick<
+      ConditionDocument,
+      "name" | "slug" | "description" | "active" | "ordering" | "departmentId"
+    >
+  > = {};
+
+  if (Object.hasOwn(input, "name")) {
+    updates.name = asString(input.name, "name");
+  }
+  if (Object.hasOwn(input, "slug")) {
+    const slug = slugify(asString(input.slug, "slug"));
+    if (!slug) throw validationError("Slug is required.", "slug");
+    updates.slug = slug;
+  }
+  if (Object.hasOwn(input, "description")) {
+    updates.description = asString(input.description, "description", false);
+  }
+  if (Object.hasOwn(input, "active")) {
+    updates.active = asBool(input.active, "active", true);
+  }
+  if (Object.hasOwn(input, "ordering")) {
+    updates.ordering = asInt(input.ordering, "ordering", 0);
+  }
+  if (Object.hasOwn(input, "departmentId")) {
+    const departmentIdRaw = input.departmentId;
+    if (
+      typeof departmentIdRaw !== "string" ||
+      !ObjectId.isValid(departmentIdRaw)
+    ) {
+      throw validationError(
+        "A valid departmentId is required.",
+        "departmentId",
+      );
+    }
+    updates.departmentId = new ObjectId(departmentIdRaw);
+  }
+  if (Object.keys(updates).length === 0) {
+    throw validationError("Provide at least one field to update.");
+  }
+  return updates;
+}
+
 export const adminTaxonomyRouter: Router = Router();
 
 adminTaxonomyRouter.get("/departments", requireAuth, requireRole("ADMIN"), async (_req, res) => {
@@ -102,7 +206,7 @@ adminTaxonomyRouter.post("/departments", requireTrustedOrigin, requireAuth, requ
 adminTaxonomyRouter.put("/departments/:id", requireTrustedOrigin, requireAuth, requireRole("ADMIN"), (async (req, res) => {
   const actor = requireUser(req);
   const id = parseObjectIdParam(req.params.id);
-  const input = parseDepartmentInput(req.body);
+  const input = parseDepartmentUpdate(req.body);
   const updated = await updateDepartmentById(id, { ...input, updatedAt: new Date() });
   if (!updated) throw new AppError(404, "NOT_FOUND", "Department not found.");
   await insertAuditLog({ actorId: actor.id, action: "department.updated", targetType: "department", targetId: updated._id.toHexString(), metadata: { name: updated.name, active: updated.active }, createdAt: new Date() });
@@ -153,9 +257,11 @@ adminTaxonomyRouter.post("/conditions", requireTrustedOrigin, requireAuth, requi
 adminTaxonomyRouter.put("/conditions/:id", requireTrustedOrigin, requireAuth, requireRole("ADMIN"), (async (req, res) => {
   const actor = requireUser(req);
   const id = parseObjectIdParam(req.params.id);
-  const input = parseConditionInput(req.body);
-  const department = await findDepartmentById(input.departmentId);
-  if (!department) throw new AppError(400, "INVALID_INPUT", "departmentId does not reference an existing department.");
+  const input = parseConditionUpdate(req.body);
+  if (input.departmentId) {
+    const department = await findDepartmentById(input.departmentId);
+    if (!department) throw new AppError(400, "INVALID_INPUT", "departmentId does not reference an existing department.");
+  }
   const updated = await updateConditionById(id, { ...input, updatedAt: new Date() });
   if (!updated) throw new AppError(404, "NOT_FOUND", "Condition not found.");
   await insertAuditLog({ actorId: actor.id, action: "condition.updated", targetType: "condition", targetId: updated._id.toHexString(), metadata: { name: updated.name, active: updated.active }, createdAt: new Date() });
