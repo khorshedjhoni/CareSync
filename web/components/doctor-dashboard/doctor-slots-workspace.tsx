@@ -45,6 +45,7 @@ import {
   type SlotFormValues,
 } from "@/lib/slot-types";
 import { cn } from "@/lib/utils";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 const SLOT_API_FIELDS = new Set([
   "date",
@@ -121,8 +122,10 @@ function hasSlotStarted(slot: Slot, now: number): boolean {
 
 export function DoctorSlotsWorkspace({
   application,
+  tone = "a",
 }: {
   application: DoctorApplication;
+  tone?: DashboardSectionTone;
 }) {
   const {
     clinicAffiliation,
@@ -434,7 +437,7 @@ export function DoctorSlotsWorkspace({
     <div className="space-y-6">
       <section
         aria-labelledby="doctor-schedule-overview-title"
-        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+        className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
@@ -507,7 +510,7 @@ export function DoctorSlotsWorkspace({
       <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
         <section
           aria-labelledby="create-slot-title"
-          className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 1) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           <div className="border-b border-border pb-5">
             <h2
@@ -574,7 +577,7 @@ export function DoctorSlotsWorkspace({
 
         <section
           aria-labelledby="my-slots-title"
-          className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 2) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
             <div>

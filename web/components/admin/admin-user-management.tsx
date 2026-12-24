@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, RefreshCw, Users } from "lucide-react";
 import { toast } from "sonner";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import type { AuthUser } from "@/lib/auth-types";
 
 type UsersResponse = { users: AuthUser[] };
 
-export function AdminUserManagement() {
+export function AdminUserManagement({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +89,7 @@ export function AdminUserManagement() {
   }
 
   return (
-    <section className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
+    <section className={`rounded-[2rem] border p-6 sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">

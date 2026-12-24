@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ClinicalRecordDialog } from "@/components/doctor-dashboard/clinical-record-dialog";
 import { apiRequest, getApiErrorMessage } from "@/lib/api";
 import type { Appointment, AppointmentAttendance } from "@/lib/appointment-types";
+import type { DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 import { formatBdtFromMinor, formatSlotDateLabel, formatSlotTimeRange } from "@/lib/slot-types";
 
 type QueueAppointment = Appointment & {
@@ -60,7 +61,7 @@ function attendanceTone(attendance: AppointmentAttendance): string {
   }
 }
 
-export function DoctorQueueWorkspace() {
+export function DoctorQueueWorkspace({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const [appointments, setAppointments] = useState<QueueAppointment[]>([]);
   const [totalAppointments, setTotalAppointments] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -160,14 +161,17 @@ export function DoctorQueueWorkspace() {
   }
 
   return (
-    <section className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8">
+    <section className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${tone === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Patient queue</p>
-          <h2 className="mt-2 font-heading text-3xl leading-tight tracking-[-0.025em] text-foreground">Today&apos;s appointments and visit history</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Manage your own confirmed appointments, progress them in order, and record attendance. Symptom notes and visit history are shown only for your own patients.
-          </p>
+        <div className="flex items-start gap-3">
+          <span className="mt-1 h-12 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+          <div>
+            <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Patient queue</p>
+            <h2 className="mt-2 font-heading text-3xl leading-tight tracking-[-0.025em] text-foreground">Today&apos;s appointments and visit history</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+              Manage your own confirmed appointments, progress them in order, and record attendance. Symptom notes and visit history are shown only for your own patients.
+            </p>
+          </div>
         </div>
         <Button type="button" variant="outline" onClick={() => void load()} disabled={loading}>
           <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />

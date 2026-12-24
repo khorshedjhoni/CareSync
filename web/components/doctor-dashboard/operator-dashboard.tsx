@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, RefreshCw } from "lucide-react";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { dashboardTone } from "@/components/dashboard/dashboard-section";
 import { DoctorQueueWorkspace } from "@/components/doctor-dashboard/doctor-queue-workspace";
 import { DoctorFeedbackWorkspace } from "@/components/doctor-dashboard/doctor-feedback-workspace";
 import { DoctorAnalyticsWorkspace } from "@/components/doctor-dashboard/doctor-analytics-workspace";
@@ -166,17 +167,23 @@ export function OperatorDashboard() {
   }
 
   if (application?.status === "Approved") {
+    const workspaces = [
+      { key: "queue", node: <DoctorQueueWorkspace tone={dashboardTone(0)} /> },
+      { key: "analytics", node: <DoctorAnalyticsWorkspace tone={dashboardTone(1)} /> },
+      { key: "feedback", node: <DoctorFeedbackWorkspace tone={dashboardTone(2)} /> },
+      { key: "slots", node: <DoctorSlotsWorkspace application={application} tone={dashboardTone(3)} /> },
+    ];
+
     return (
       <div className="space-y-6">
-        <DoctorQueueWorkspace />
-        <DoctorAnalyticsWorkspace />
-        <DoctorFeedbackWorkspace />
-        <DoctorSlotsWorkspace application={application} />
+        {workspaces.map((workspace) => (
+          <div key={workspace.key}>{workspace.node}</div>
+        ))}
       </div>
     );
   }
 
-  return <DoctorVerificationWorkspace />;
+  return <DoctorVerificationWorkspace tone={dashboardTone(0)} />;
 }
 
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Ticket } from "lucide-react";
 import { toast } from "sonner";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 import { Button } from "@/components/ui/button";
 import { apiRequest, getApiErrorMessage } from "@/lib/api";
@@ -11,7 +12,7 @@ type TicketItem = { id: string; name: string; email: string; subject: string; me
 type Pagination = { page: number; limit: number; total: number };
 const STATUSES: TicketItem["status"][] = ["Open", "In Progress", "Resolved", "Closed"];
 
-export function AdminTicketsPanel() {
+export function AdminTicketsPanel({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const [items, setItems] = useState<TicketItem[]>([]);
   const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 20, total: 0 });
   const [page, setPage] = useState(1);
@@ -57,7 +58,7 @@ export function AdminTicketsPanel() {
   const totalPages = Math.max(1, Math.ceil(pagination.total / pagination.limit));
 
   return (
-    <section id="admin-tickets" className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
+    <section id="admin-tickets" className={`rounded-[2rem] border p-6 sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2"><Ticket className="size-5 text-primary" aria-hidden="true" /><h2 className="font-heading text-2xl tracking-[-0.02em] text-foreground">Support tickets</h2></div>

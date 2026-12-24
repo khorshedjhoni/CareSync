@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CalendarDays, Loader2 } from "lucide-react";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 import { Button } from "@/components/ui/button";
 import { apiRequest, getApiErrorMessage } from "@/lib/api";
@@ -26,7 +27,7 @@ type AdminAppointment = {
 
 type Pagination = { page: number; limit: number; total: number };
 
-export function AdminBookingsPanel() {
+export function AdminBookingsPanel({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const [items, setItems] = useState<AdminAppointment[]>([]);
   const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 20, total: 0 });
   const [page, setPage] = useState(1);
@@ -54,7 +55,7 @@ export function AdminBookingsPanel() {
   const totalPages = Math.max(1, Math.ceil(pagination.total / pagination.limit));
 
   return (
-    <section id="admin-bookings" className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
+    <section id="admin-bookings" className={`rounded-[2rem] border p-6 sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
       <div className="flex items-center gap-2">
         <CalendarDays className="size-5 text-primary" aria-hidden="true" />
         <h2 className="font-heading text-2xl tracking-[-0.02em] text-foreground">Bookings</h2>

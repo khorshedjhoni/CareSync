@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BarChart3, Loader2 } from "lucide-react";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 import { apiRequest, getApiErrorMessage } from "@/lib/api";
 import { formatBdtFromMinor } from "@/lib/slot-types";
@@ -14,7 +15,7 @@ type AdminAnalytics = {
   includesDemoData: boolean;
 };
 
-export function AdminAnalyticsPanel() {
+export function AdminAnalyticsPanel({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const [data, setData] = useState<AdminAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export function AdminAnalyticsPanel() {
   }, []);
 
   return (
-    <section className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
+    <section className={`rounded-[2rem] border p-6 sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
       <div className="flex items-center gap-2">
         <BarChart3 className="size-5 text-primary" aria-hidden="true" />
         <h2 className="font-heading text-2xl tracking-[-0.02em] text-foreground">Platform analytics</h2>

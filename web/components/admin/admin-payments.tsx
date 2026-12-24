@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CreditCard, Loader2 } from "lucide-react";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 import { Button } from "@/components/ui/button";
 import { apiRequest, getApiErrorMessage } from "@/lib/api";
@@ -22,7 +23,7 @@ type AdminPayment = {
 };
 type Pagination = { page: number; limit: number; total: number };
 
-export function AdminPaymentsPanel() {
+export function AdminPaymentsPanel({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const [items, setItems] = useState<AdminPayment[]>([]);
   const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 20, total: 0 });
   const [page, setPage] = useState(1);
@@ -50,7 +51,7 @@ export function AdminPaymentsPanel() {
   const totalPages = Math.max(1, Math.ceil(pagination.total / pagination.limit));
 
   return (
-    <section id="admin-payments" className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
+    <section id="admin-payments" className={`rounded-[2rem] border p-6 sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
       <div className="flex items-center gap-2">
         <CreditCard className="size-5 text-primary" aria-hidden="true" />
         <h2 className="font-heading text-2xl tracking-[-0.02em] text-foreground">Payments / transactions</h2>

@@ -10,6 +10,7 @@ import { AdminTicketsPanel } from "@/components/admin/admin-tickets";
 import { AdminUserManagement } from "@/components/admin/admin-user-management";
 import { AdminVerificationReview } from "@/components/admin/verification-review";
 import { DashboardRoleGuard } from "@/components/auth/dashboard-role-guard";
+import { dashboardTone } from "@/components/dashboard/dashboard-section";
 
 export const metadata: Metadata = {
   title: "Admin dashboard",
@@ -45,22 +46,26 @@ export default function AdminDashboardPage() {
         </div>
 
         <nav aria-label="Admin sections" className="mt-8 flex flex-wrap gap-2">
-          {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-full border border-border bg-background/70 px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50">
+          {navItems.map((item, index) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`rounded-full border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent/50 ${dashboardTone(index) === "a" ? "border-primary/20 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+            >
               {item.label}
             </Link>
           ))}
         </nav>
 
         <div className="mt-10 space-y-6">
-          <div id="admin-analytics"><AdminAnalyticsPanel /></div>
-          <div id="admin-users"><AdminUserManagement /></div>
-          <div id="admin-verification"><AdminVerificationReview /></div>
-          <AdminBookingsPanel />
-          <AdminPaymentsPanel />
-          <AdminTicketsPanel />
-          <AdminTaxonomyPanel />
-          <AdminAuditPanel />
+          <div id="admin-analytics"><AdminAnalyticsPanel tone={dashboardTone(0)} /></div>
+          <div id="admin-users"><AdminUserManagement tone={dashboardTone(1)} /></div>
+          <div id="admin-verification"><AdminVerificationReview tone={dashboardTone(2)} /></div>
+          <div id="admin-bookings"><AdminBookingsPanel tone={dashboardTone(3)} /></div>
+          <div id="admin-payments"><AdminPaymentsPanel tone={dashboardTone(4)} /></div>
+          <div id="admin-tickets"><AdminTicketsPanel tone={dashboardTone(5)} /></div>
+          <div id="admin-taxonomy"><AdminTaxonomyPanel tone={dashboardTone(6)} /></div>
+          <div id="admin-audit"><AdminAuditPanel tone={dashboardTone(7)} /></div>
         </div>
       </div>
     </section>

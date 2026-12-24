@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { DashboardSection, dashboardTone } from "@/components/dashboard/dashboard-section";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -295,14 +296,17 @@ export function PatientDashboard() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8">
+      <section className="rounded-[2rem] border border-primary/15 bg-(--section-a) p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Patient dashboard</p>
-            <h1 className="mt-2 font-heading text-3xl leading-tight tracking-[-0.025em] text-foreground sm:text-4xl">Your appointments and payments</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              View appointment details, manage pending bookings, and download verified payment receipts.
-            </p>
+          <div className="flex items-start gap-3">
+            <span className="mt-1 h-12 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Patient dashboard</p>
+              <h1 className="mt-2 font-heading text-3xl leading-tight tracking-[-0.025em] text-foreground sm:text-4xl">Your appointments and payments</h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+                View appointment details, manage pending bookings, and download verified payment receipts.
+              </p>
+            </div>
           </div>
           <Button type="button" variant="outline" onClick={() => void load()}>
             <RefreshCw aria-hidden="true" />
@@ -317,12 +321,12 @@ export function PatientDashboard() {
         )}
       </section>
 
-      <section className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
-        <div className="flex items-center gap-2">
-          <CalendarClock className="size-5 text-primary" aria-hidden="true" />
-          <h2 className="font-heading text-2xl tracking-[-0.02em] text-foreground">Upcoming appointments</h2>
-        </div>
-        <p className="mt-1.5 text-sm text-muted-foreground">Pending, confirmed, and in-progress appointments.</p>
+      <DashboardSection
+        tone={dashboardTone(1)}
+        icon={CalendarClock}
+        title="Upcoming appointments"
+        description="Pending, confirmed, and in-progress appointments."
+      >
         {upcoming.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
             No upcoming appointments.
@@ -369,14 +373,14 @@ export function PatientDashboard() {
             ))}
           </div>
         )}
-      </section>
+      </DashboardSection>
 
-      <section className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
-        <div className="flex items-center gap-2">
-          <Clock3 className="size-5 text-primary" aria-hidden="true" />
-          <h2 className="font-heading text-2xl tracking-[-0.02em] text-foreground">Past appointments</h2>
-        </div>
-        <p className="mt-1.5 text-sm text-muted-foreground">Completed and cancelled appointments.</p>
+      <DashboardSection
+        tone={dashboardTone(2)}
+        icon={Clock3}
+        title="Past appointments"
+        description="Completed and cancelled appointments."
+      >
         {past.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
             No past appointments yet.
@@ -418,14 +422,14 @@ export function PatientDashboard() {
             ))}
           </div>
         )}
-      </section>
+      </DashboardSection>
 
-      <section className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
-        <div className="flex items-center gap-2">
-          <CreditCard className="size-5 text-primary" aria-hidden="true" />
-          <h2 className="font-heading text-2xl tracking-[-0.02em] text-foreground">Payment history</h2>
-        </div>
-        <p className="mt-1.5 text-sm text-muted-foreground">Payment attempts and verified receipts for your appointments.</p>
+      <DashboardSection
+        tone={dashboardTone(3)}
+        icon={CreditCard}
+        title="Payment history"
+        description="Payment attempts and verified receipts for your appointments."
+      >
         {payments.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
             No payment records yet.
@@ -464,7 +468,7 @@ export function PatientDashboard() {
             ))}
           </div>
         )}
-      </section>
+      </DashboardSection>
 
       <Dialog open={Boolean(cancelTarget)} onOpenChange={(open) => { if (!open && !cancellingId) setCancelTarget(null); }}>
         <DialogContent>

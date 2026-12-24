@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Tags } from "lucide-react";
 import { toast } from "sonner";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { apiRequest, getApiErrorMessage } from "@/lib/api";
 type Department = { id: string; name: string; slug: string; description: string; active: boolean; ordering: number };
 type Condition = { id: string; name: string; slug: string; description: string; active: boolean; ordering: number; departmentId: string };
 
-export function AdminTaxonomyPanel() {
+export function AdminTaxonomyPanel({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [conditions, setConditions] = useState<Condition[]>([]);
   const [loading, setLoading] = useState(true);
@@ -96,7 +97,7 @@ export function AdminTaxonomyPanel() {
   }
 
   return (
-    <section id="admin-taxonomy" className="rounded-[2rem] border border-border bg-card p-6 sm:p-8">
+    <section id="admin-taxonomy" className={`rounded-[2rem] border p-6 sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
       <div className="flex items-center gap-2"><Tags className="size-5 text-primary" aria-hidden="true" /><h2 className="font-heading text-2xl tracking-[-0.02em] text-foreground">Departments & conditions</h2></div>
       <p className="mt-1.5 text-sm text-muted-foreground">Manage taxonomy used by doctor discovery and profiles.</p>
       {loading ? <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" />Loading taxonomy...</div> : error ? <div className="mt-6 rounded-2xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div> : (

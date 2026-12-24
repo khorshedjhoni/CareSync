@@ -38,6 +38,7 @@ import {
   type VerificationBadge,
 } from "@/lib/doctor-verification-types";
 import { cn } from "@/lib/utils";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 type StatusFilter = "Pending" | "Approved" | "Rejected" | "All";
 
@@ -91,7 +92,7 @@ function DetailRow({
   );
 }
 
-export function AdminVerificationReview() {
+export function AdminVerificationReview({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const { user, status } = useAuth();
   const router = useRouter();
 
@@ -582,7 +583,7 @@ export function AdminVerificationReview() {
 
         <section
           aria-labelledby="review-detail-title"
-          className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           {!selected || !detailApplication ? (
             <p className="rounded-2xl border border-dashed border-border px-4 py-12 text-center text-sm text-muted-foreground">

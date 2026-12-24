@@ -48,6 +48,7 @@ import {
   type LicenseDocument,
 } from "@/lib/doctor-verification-types";
 import { cn } from "@/lib/utils";
+import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 const MAX_LICENSE_BYTES = 4 * 1024 * 1024;
 const ACCEPTED_LICENSE_TYPES = new Set([
@@ -91,7 +92,7 @@ function WorkspaceMessage({
   );
 }
 
-export function DoctorVerificationWorkspace() {
+export function DoctorVerificationWorkspace({ tone = "a" }: { tone?: DashboardSectionTone }) {
   const { user, status } = useAuth();
   const router = useRouter();
 
@@ -508,7 +509,7 @@ export function DoctorVerificationWorkspace() {
     <div className="space-y-6">
       <section
         aria-labelledby="verification-status-title"
-        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+        className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -600,7 +601,7 @@ export function DoctorVerificationWorkspace() {
       <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
         <section
           aria-labelledby="application-details-title"
-          className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 1) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           <div className="border-b border-border pb-5">
             <h2
@@ -961,7 +962,7 @@ export function DoctorVerificationWorkspace() {
 
         <section
           aria-labelledby="license-documents-title"
-          className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 2) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           <div className="border-b border-border pb-5">
             <h2

@@ -21,7 +21,17 @@
   --input: oklch(0.89 0.02 185);
   --ring: oklch(0.52 0.1 181);
   --radius: 0.875rem;
+  /* Dashboard alternating section tints (A=brand teal, B=neutral cool slate). */
+  --section-a: oklch(0.962 0.02 182);
+  --section-b: oklch(0.968 0.008 235);
   color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --section-a: oklch(0.93 0.025 182);
+    --section-b: oklch(0.94 0.01 235);
+  }
 }
 
 @theme {
