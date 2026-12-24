@@ -437,7 +437,7 @@ export function DoctorSlotsWorkspace({
     <div className="space-y-6">
       <section
         aria-labelledby="doctor-schedule-overview-title"
-        className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+        className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
@@ -510,7 +510,7 @@ export function DoctorSlotsWorkspace({
       <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
         <section
           aria-labelledby="create-slot-title"
-          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 1) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 1) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           <div className="border-b border-border pb-5">
             <h2
@@ -577,7 +577,7 @@ export function DoctorSlotsWorkspace({
 
         <section
           aria-labelledby="my-slots-title"
-          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 2) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 2) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
             <div>
@@ -717,7 +717,7 @@ export function DoctorSlotsWorkspace({
                           </p>
 
                           {slot.status === "held" && (
-                            <p className="mt-1 text-xs leading-5 text-amber-700 dark:text-amber-300">
+                            <p className="mt-1 text-xs leading-5 text-amber-800 dark:text-amber-300">
                               {slot.holdExpiresAt
                                 ? `Held for checkout until ${formatSlotDateTime(slot.holdExpiresAt)}.`
                                 : "Held for checkout."}

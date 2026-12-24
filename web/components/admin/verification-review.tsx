@@ -45,7 +45,7 @@ type StatusFilter = "Pending" | "Approved" | "Rejected" | "All";
 const STATUS_FILTERS: StatusFilter[] = ["Pending", "Approved", "Rejected", "All"];
 
 const textareaClassName =
-  "flex min-h-28 w-full resize-y rounded-xl border border-input bg-background px-3.5 py-3 text-base text-foreground shadow-sm shadow-foreground/[0.02] transition-[border-color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground/65 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+  "flex min-h-28 w-full resize-y rounded-xl border border-input bg-background px-3.5 py-3 text-base text-foreground shadow-sm shadow-black/[0.03] dark:shadow-black/40 transition-[border-color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-sm";
 
 type DocumentsState = {
   ownerId: string;
@@ -466,7 +466,7 @@ export function AdminVerificationReview({ tone = "a" }: { tone?: DashboardSectio
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-xs tabular-nums",
                   statusFilter === filter
-                    ? "bg-primary-foreground/20 text-primary-foreground"
+                    ? "bg-primary-foreground text-primary"
                     : "bg-muted text-muted-foreground",
                 )}
               >
@@ -488,10 +488,10 @@ export function AdminVerificationReview({ tone = "a" }: { tone?: DashboardSectio
         </Button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-start">
         <section
           aria-labelledby="review-queue-title"
-          className="rounded-[2rem] border border-border bg-card p-5 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-6"
+          className="min-w-0 rounded-[2rem] border border-border bg-card p-5 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-6"
         >
           <h2
             id="review-queue-title"
@@ -583,7 +583,7 @@ export function AdminVerificationReview({ tone = "a" }: { tone?: DashboardSectio
 
         <section
           aria-labelledby="review-detail-title"
-          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+          className={`min-w-0 rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           {!selected || !detailApplication ? (
             <p className="rounded-2xl border border-dashed border-border px-4 py-12 text-center text-sm text-muted-foreground">

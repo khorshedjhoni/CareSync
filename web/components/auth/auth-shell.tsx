@@ -73,7 +73,7 @@ export function AuthShell({
           </Link>
         </div>
 
-        <div className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8">
+        <div className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8">
           {children}
         </div>
       </div>

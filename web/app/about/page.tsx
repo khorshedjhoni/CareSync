@@ -72,7 +72,7 @@ export default function AboutPage() {
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <article className="flex h-full flex-col rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-foreground/[0.03] sm:p-7">
+          <article className="flex h-full flex-col rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-black/[0.04] dark:shadow-black/40 sm:p-7">
             <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
               Vision
             </p>
@@ -86,7 +86,7 @@ export default function AboutPage() {
             </p>
           </article>
 
-          <article className="flex h-full flex-col rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-foreground/[0.03] sm:p-7">
+          <article className="flex h-full flex-col rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-black/[0.04] dark:shadow-black/40 sm:p-7">
             <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
               Mission
             </p>
@@ -100,7 +100,7 @@ export default function AboutPage() {
           </article>
         </div>
 
-        <div className="mt-6 rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-foreground/[0.03] sm:p-8">
+        <div className="mt-6 rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-black/[0.04] dark:shadow-black/40 sm:p-8">
           <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
             Advisory team
           </p>
@@ -128,7 +128,7 @@ export default function AboutPage() {
           </ul>
         </div>
 
-        <div className="mt-6 rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-foreground/[0.03] sm:p-8">
+        <div className="mt-6 rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-black/[0.04] dark:shadow-black/40 sm:p-8">
           <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
             Partner medical centers
           </p>
@@ -156,7 +156,7 @@ export default function AboutPage() {
           </ul>
         </div>
 
-        <div className="mt-6 rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-foreground/[0.03] sm:p-8">
+        <div className="mt-6 rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-black/[0.04] dark:shadow-black/40 sm:p-8">
           <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
             Clinical standards
           </p>

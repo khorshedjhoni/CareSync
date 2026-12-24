@@ -184,7 +184,7 @@ export function AiChat() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Example: I have had a mild headache and fever for two days. Which department should I consider?"
-            className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-2 min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
             maxLength={MAX_INPUT}
             disabled={loading}
           />
@@ -201,7 +201,7 @@ export function AiChat() {
       <div className="space-y-6">
         <div className="rounded-[2rem] border border-amber-500/30 bg-amber-500/10 p-5">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden="true" />
             <div>
               <h2 className="font-semibold text-foreground">Important safety notice</h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{disclaimer}</p>

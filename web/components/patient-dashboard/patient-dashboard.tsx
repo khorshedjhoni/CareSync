@@ -54,14 +54,14 @@ function statusTone(status: Appointment["status"]): string {
     case "In-Progress":
       return "bg-sky-500/10 text-sky-700 dark:text-sky-300";
     default:
-      return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+      return "bg-amber-500/15 text-amber-800 dark:text-amber-300";
   }
 }
 
 function paymentTone(status: "Paid" | "Unpaid"): string {
   return status === "Paid"
     ? "bg-primary/10 text-primary"
-    : "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+    : "bg-amber-500/15 text-amber-800 dark:text-amber-300";
 }
 
 export function PatientDashboard() {
@@ -296,7 +296,7 @@ export function PatientDashboard() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[2rem] border border-primary/15 bg-(--section-a) p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8">
+      <section className="rounded-[2rem] border border-primary/15 bg-(--section-a) p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="mt-1 h-12 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
@@ -488,7 +488,7 @@ export function PatientDashboard() {
           )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setCancelTarget(null)} disabled={Boolean(cancellingId)}>Keep appointment</Button>
-            <Button type="button" className="bg-destructive text-white hover:bg-destructive/90" onClick={() => void confirmCancel()} disabled={Boolean(cancellingId)}>
+            <Button type="button" className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => void confirmCancel()} disabled={Boolean(cancellingId)}>
               {cancellingId ? <Loader2 className="animate-spin" aria-hidden="true" /> : <XCircle aria-hidden="true" />}
               Cancel appointment
             </Button>

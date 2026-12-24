@@ -46,7 +46,7 @@ export function AdminAnalyticsPanel({ tone = "a" }: { tone?: DashboardSectionTon
       </div>
       <p className="mt-1.5 text-sm text-muted-foreground">Database-backed platform metrics.</p>
       {data?.includesDemoData && (
-        <p className="mt-3 inline-flex rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">Includes demo data</p>
+        <p className="mt-3 inline-flex rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300">Includes demo data</p>
       )}
       {loading ? (
         <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" />Loading analytics...</div>

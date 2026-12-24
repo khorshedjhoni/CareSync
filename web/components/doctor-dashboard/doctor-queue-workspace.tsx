@@ -57,7 +57,7 @@ function attendanceTone(attendance: AppointmentAttendance): string {
     case "Absent":
       return "bg-destructive/10 text-destructive";
     default:
-      return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+      return "bg-amber-500/15 text-amber-800 dark:text-amber-300";
   }
 }
 
@@ -163,7 +163,7 @@ export function DoctorQueueWorkspace({ tone = "a" }: { tone?: DashboardSectionTo
   return (
     <section
       id="queue"
-      className={`scroll-mt-24 rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${tone === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+      className={`scroll-mt-24 rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8 ${tone === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">

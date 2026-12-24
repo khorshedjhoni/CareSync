@@ -50,7 +50,7 @@ export function DoctorAnalyticsWorkspace({ tone = "a" }: { tone?: DashboardSecti
       contentClassName="mt-4"
     >
       {data?.includesDemoData && (
-        <p className="mb-4 inline-flex rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">Includes demo data</p>
+        <p className="mb-4 inline-flex rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300">Includes demo data</p>
       )}
 
       {loading ? (

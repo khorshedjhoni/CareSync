@@ -74,7 +74,7 @@ export function getSlotStatusTone(status: SlotStatus): string {
     return "bg-primary/10 text-primary";
   }
   if (status === "held") {
-    return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+    return "bg-amber-500/15 text-amber-800 dark:text-amber-300";
   }
   return "bg-muted text-muted-foreground";
 }

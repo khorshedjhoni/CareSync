@@ -34,7 +34,7 @@ function SheetOverlay({
     <DialogPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-foreground/25 backdrop-blur-[2px]",
+        "fixed inset-0 z-50 bg-overlay backdrop-blur-[2px]",
         className,
       )}
       {...props}
@@ -58,7 +58,7 @@ function SheetContent({
       <DialogPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-2xl shadow-foreground/10 outline-none",
+          "fixed z-50 flex flex-col gap-4 bg-background shadow-2xl shadow-black/15 outline-none dark:shadow-black/60",
           side === "right" &&
             "inset-y-0 right-0 h-full w-[88%] max-w-sm border-l border-border p-6",
           side === "left" &&

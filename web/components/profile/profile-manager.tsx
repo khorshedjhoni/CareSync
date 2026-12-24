@@ -14,7 +14,7 @@ function AccountSummary({ user }: { user: AuthUser }) {
   return (
     <section
       aria-labelledby="account-summary-title"
-      className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)]"
+      className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)]"
     >
       <h2
         id="account-summary-title"

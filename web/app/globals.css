@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: oklch(0.985 0.008 180);
   --foreground: oklch(0.235 0.035 195);
@@ -12,14 +14,16 @@
   --secondary: oklch(0.94 0.025 180);
   --secondary-foreground: oklch(0.3 0.045 190);
   --muted: oklch(0.95 0.015 185);
-  --muted-foreground: oklch(0.48 0.025 195);
+  --muted-foreground: oklch(0.44 0.025 195);
   --accent: oklch(0.92 0.045 175);
   --accent-foreground: oklch(0.28 0.055 185);
-  --destructive: oklch(0.58 0.2 27);
+  --destructive: oklch(0.52 0.2 27);
   --destructive-foreground: oklch(0.99 0.005 180);
   --border: oklch(0.89 0.02 185);
   --input: oklch(0.89 0.02 185);
   --ring: oklch(0.52 0.1 181);
+  --overlay: oklch(0.235 0.035 195 / 0.35);
+  --shadow-color: oklch(0.235 0.035 195);
   --radius: 0.875rem;
   /* Dashboard alternating section tints (A=brand teal, B=neutral cool slate). */
   --section-a: oklch(0.962 0.02 182);
@@ -27,11 +31,32 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --section-a: oklch(0.93 0.025 182);
-    --section-b: oklch(0.94 0.01 235);
-  }
+.dark {
+  --background: oklch(0.2 0.018 200);
+  --foreground: oklch(0.95 0.012 185);
+  --card: oklch(0.25 0.018 200);
+  --card-foreground: oklch(0.95 0.012 185);
+  --popover: oklch(0.26 0.02 200);
+  --popover-foreground: oklch(0.95 0.012 185);
+  --primary: oklch(0.8 0.115 178);
+  --primary-foreground: oklch(0.17 0.03 195);
+  --secondary: oklch(0.29 0.022 198);
+  --secondary-foreground: oklch(0.93 0.012 185);
+  --muted: oklch(0.275 0.018 200);
+  --muted-foreground: oklch(0.79 0.022 190);
+  --accent: oklch(0.315 0.045 182);
+  --accent-foreground: oklch(0.94 0.015 185);
+  --destructive: oklch(0.72 0.16 24);
+  --destructive-foreground: oklch(0.18 0.03 25);
+  --border: oklch(0.4 0.02 200);
+  --input: oklch(0.46 0.02 200);
+  --ring: oklch(0.78 0.105 178);
+  --overlay: oklch(0.05 0.01 200 / 0.72);
+  --shadow-color: oklch(0.03 0.008 200);
+  /* Dark dashboard tints: dark teal (A) and dark slate (B). */
+  --section-a: oklch(0.23 0.032 182);
+  --section-b: oklch(0.23 0.014 240);
+  color-scheme: dark;
 }
 
 @theme {
@@ -60,6 +85,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -81,7 +107,7 @@
 @layer base {
   * {
     border-color: var(--border);
-    outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
+    outline-color: var(--ring);
   }
 
   html {
@@ -105,6 +131,211 @@
     outline-style: solid;
     outline-offset: 2px;
   }
+}
+
+/* Theme toggle: fixed colors in both site themes, scalable through CSS variables. */
+.theme-toggle,
+.theme-toggle-placeholder {
+  --toggle-width: 64px;
+  --toggle-height: 28px;
+  --toggle-icon-size: 14px;
+  --toggle-thumb-size: calc(var(--toggle-height) * 0.88);
+  --toggle-inset: calc((var(--toggle-height) - var(--toggle-thumb-size)) / 2);
+  --toggle-travel: calc(
+    var(--toggle-width) - var(--toggle-thumb-size) - 2 * var(--toggle-inset)
+  );
+  --toggle-base-x: -1px;
+  --toggle-base-y: 3px;
+  --toggle-face-light: #fffffe;
+  --toggle-face-dark: #2b2b2b;
+  --toggle-base-light: #585a5a;
+  --toggle-base-dark: #151615;
+  --toggle-thumb: #0029fe;
+  --toggle-icon-light: #ffffff;
+  --toggle-icon-muted: #bdbdbd;
+  --toggle-edge-light: rgb(88 90 90 / 0.55);
+  --toggle-edge-dark: rgb(255 255 255 / 0.14);
+}
+
+.theme-toggle[data-size="large"],
+.theme-toggle-placeholder[data-size="large"] {
+  --toggle-width: 96px;
+  --toggle-height: 42px;
+  --toggle-icon-size: 18px;
+}
+
+.theme-toggle {
+  box-sizing: content-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
+  padding: calc((44px - var(--toggle-height)) / 2) 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-toggle-placeholder {
+  box-sizing: content-box;
+  display: inline-block;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
+  padding: calc((44px - var(--toggle-height)) / 2) 4px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.theme-toggle__track {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
+  border-radius: 999px;
+}
+
+.theme-toggle__base,
+.theme-toggle__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+
+.theme-toggle__base {
+  background-color: var(--toggle-base-light);
+  transform: translate(var(--toggle-base-x), var(--toggle-base-y));
+  transition: background-color 250ms ease;
+}
+
+.theme-toggle[data-state="dark"] .theme-toggle__base {
+  background-color: var(--toggle-base-dark);
+}
+
+.theme-toggle__face {
+  background-color: var(--toggle-face-light);
+  box-shadow: inset 0 0 0 1px var(--toggle-edge-light);
+  transition:
+    background-color 250ms ease,
+    box-shadow 250ms ease,
+    transform 150ms ease;
+}
+
+.theme-toggle[data-state="dark"] .theme-toggle__face {
+  background-color: var(--toggle-face-dark);
+  box-shadow: inset 0 0 0 1px var(--toggle-edge-dark);
+}
+
+.theme-toggle:active .theme-toggle__face {
+  transform: translateY(1px);
+}
+
+.theme-toggle__icon {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--toggle-icon-muted);
+  pointer-events: none;
+  transition: color 250ms ease;
+}
+
+.theme-toggle__icon svg,
+.theme-toggle__thumb-icon svg {
+  display: block;
+  width: var(--toggle-icon-size);
+  height: var(--toggle-icon-size);
+}
+
+.theme-toggle__icon--sun {
+  left: calc(var(--toggle-height) / 2);
+  transform: translate(-50%, -50%);
+}
+
+.theme-toggle__icon--moon {
+  left: calc(100% - var(--toggle-height) / 2);
+  transform: translate(-50%, -50%);
+}
+
+.theme-toggle[data-state="dark"] .theme-toggle__icon {
+  color: var(--toggle-icon-light);
+}
+
+.theme-toggle__thumb {
+  position: absolute;
+  top: var(--toggle-inset);
+  left: var(--toggle-inset);
+  display: grid;
+  place-items: center;
+  width: var(--toggle-thumb-size);
+  height: var(--toggle-thumb-size);
+  border-radius: 999px;
+  background-color: var(--toggle-thumb);
+  transform: translateX(0);
+  transition: transform 250ms ease;
+  pointer-events: none;
+}
+
+.theme-toggle[data-state="dark"] .theme-toggle__thumb {
+  transform: translateX(var(--toggle-travel));
+}
+
+.theme-toggle__thumb-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--toggle-icon-light);
+  transition: opacity 250ms ease;
+}
+
+.theme-toggle__thumb-icon--sun {
+  opacity: 1;
+}
+
+.theme-toggle__thumb-icon--moon {
+  opacity: 0;
+}
+
+.theme-toggle[data-state="dark"] .theme-toggle__thumb-icon--sun {
+  opacity: 0;
+}
+
+.theme-toggle[data-state="dark"] .theme-toggle__thumb-icon--moon {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle__base,
+  .theme-toggle__face,
+  .theme-toggle__icon,
+  .theme-toggle__thumb,
+  .theme-toggle__thumb-icon {
+    transition: none;
+  }
+
+  .theme-toggle:active .theme-toggle__face {
+    transform: none;
+  }
+}
+
+/* Sonner's default light rich-toast text colors fall below 4.5:1 on their
+   tinted backgrounds; use darker accessible text while keeping the tint. */
+[data-sonner-toaster][data-sonner-theme="light"] [data-sonner-toast] {
+  --success-text: hsl(140, 80%, 22%);
+  --info-text: hsl(214, 84%, 32%);
+  --warning-text: hsl(26, 88%, 27%);
+  --error-text: hsl(358, 76%, 36%);
 }
 
 @media (prefers-reduced-motion: reduce) {

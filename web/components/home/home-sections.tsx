@@ -73,7 +73,7 @@ export function TopRatedDoctorsSection() {
             <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Top-rated doctors</p>
             <h2 id="top-rated-title" className="mt-4 font-heading text-4xl leading-tight tracking-[-0.03em] text-foreground sm:text-5xl">Trusted specialists, rated by real visits.</h2>
             <p className="mt-5 text-base leading-7 text-muted-foreground">Rankings use real review ratings and counts. Doctors need at least {data?.minimumReviewThreshold ?? 3} reviews to appear here.</p>
-            {data?.includesDemoData ? <p className="mt-3 inline-flex rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">Includes demo data</p> : null}
+            {data?.includesDemoData ? <p className="mt-3 inline-flex rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">Includes demo data</p> : null}
           </div>
           <Button asChild variant="outline"><Link href="/find-specialists?sort=rating">View all specialists</Link></Button>
         </div>
@@ -84,7 +84,7 @@ export function TopRatedDoctorsSection() {
               <article key={doctor.id} className="flex h-full flex-col rounded-[1.75rem] border border-border bg-card p-6 shadow-sm">
                 <p className="font-heading text-2xl tracking-[-0.02em] text-foreground">{doctor.professionalName}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{doctor.specialty}</p>
-                {doctor.demo ? <p className="mt-2 inline-flex rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">Demo data</p> : null}
+                {doctor.demo ? <p className="mt-2 inline-flex rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">Demo data</p> : null}
                 <div className="mt-4 space-y-2 text-sm text-muted-foreground">
                   <p className="flex items-center gap-2"><Star className="size-4 text-primary" aria-hidden="true" />{doctor.averageRating?.toFixed(2)} ({doctor.reviewCount} reviews)</p>
                   <p className="flex items-center gap-2"><MapPin className="size-4" aria-hidden="true" />{doctor.city || "Location not listed"}</p>
@@ -169,7 +169,7 @@ export function MetricsSection() {
         <div className="max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Platform snapshot</p>
           <h2 id="metrics-title" className="mt-4 font-heading text-4xl leading-tight tracking-[-0.03em] text-foreground sm:text-5xl">Real numbers from the platform.</h2>
-          {metrics.includesDemoData ? <p className="mt-3 inline-flex rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">Includes demo data</p> : null}
+          {metrics.includesDemoData ? <p className="mt-3 inline-flex rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">Includes demo data</p> : null}
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {items.map((item) => (
@@ -208,7 +208,7 @@ export function TestimonialsSection() {
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Patient feedback</p>
             <h2 id="testimonials-title" className="mt-4 font-heading text-4xl leading-tight tracking-[-0.03em] text-foreground sm:text-5xl">What patients shared after real visits.</h2>
-            {data?.includesDemoData ? <p className="mt-3 inline-flex rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">Includes demo data</p> : null}
+            {data?.includesDemoData ? <p className="mt-3 inline-flex rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">Includes demo data</p> : null}
           </div>
           {testimonials.length > 1 ? (
             <div className="flex gap-2">
@@ -228,7 +228,7 @@ export function TestimonialsSection() {
               <span>{current.doctorName} ({current.doctorSpecialty})</span>
               <span>·</span>
               <span>{current.rating}/5</span>
-              {current.demo ? <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">Demo</span> : null}
+              {current.demo ? <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">Demo</span> : null}
             </div>
           </article>
         )}
@@ -285,7 +285,7 @@ export function QuickLinksSection() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="group flex h-full flex-col items-center justify-center rounded-2xl border border-border bg-card p-4 text-center shadow-sm shadow-foreground/[0.03] transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="group flex h-full flex-col items-center justify-center rounded-2xl border border-border bg-card p-4 text-center shadow-sm shadow-black/[0.04] dark:shadow-black/40 transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
                 <span className="grid size-10 place-items-center rounded-xl bg-accent/70 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <Icon className="size-6" aria-hidden="true" />

@@ -52,7 +52,7 @@ const variantCopy = {
 function statusTone(status: "Paid" | "Unpaid") {
   return status === "Paid"
     ? "bg-primary/10 text-primary"
-    : "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+    : "bg-amber-500/15 text-amber-800 dark:text-amber-300";
 }
 
 export function PaymentStatusPage({
@@ -160,7 +160,7 @@ export function PaymentStatusPage({
           {copy.description}
         </p>
 
-        <div className="mt-8 rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8">
+        <div className="mt-8 rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8">
           {state.status === "loading" && (
             <div
               role="status"

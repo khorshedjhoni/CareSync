@@ -99,7 +99,7 @@ export default function HomePage() {
               return (
                 <article
                   key={principle.title}
-                  className="flex h-full flex-col rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-foreground/[0.03] sm:p-7"
+                  className="flex h-full flex-col rounded-[1.75rem] border border-border bg-card p-6 shadow-sm shadow-black/[0.04] dark:shadow-black/40 sm:p-7"
                 >
                   <span className="grid size-12 place-items-center rounded-2xl bg-accent/70 text-primary">
                     <Icon className="size-5" aria-hidden="true" />
@@ -119,19 +119,19 @@ export default function HomePage() {
 
       <section
         id="how-it-works"
-        className="scroll-mt-24 bg-primary py-20 text-primary-foreground sm:py-24"
+        className="scroll-mt-24 bg-primary py-20 text-primary-foreground dark:bg-secondary/30 dark:text-foreground sm:py-24"
       >
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold tracking-[0.14em] text-primary-foreground/70 uppercase">
+              <p className="text-xs font-semibold tracking-[0.14em] text-primary-foreground uppercase dark:text-primary">
                 How it works
               </p>
               <h2 className="mt-4 font-heading text-4xl leading-tight tracking-[-0.03em] sm:text-5xl">
                 Four clear steps from search to follow-up.
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-7 text-primary-foreground/75">
+            <p className="max-w-md text-sm leading-7 text-primary-foreground dark:text-muted-foreground">
               Each step is designed to answer one question: what happens next?
               No surprise status changes and no unclear payment state.
             </p>
@@ -143,20 +143,20 @@ export default function HomePage() {
               return (
                 <li
                   key={step.number}
-                  className="flex h-full flex-col rounded-[1.6rem] border border-primary-foreground/12 bg-primary-foreground/[0.075] p-5 backdrop-blur-sm sm:p-6"
+                  className="flex h-full flex-col rounded-[1.6rem] border border-primary-foreground/12 bg-primary-foreground/[0.075] p-5 backdrop-blur-sm dark:border-border dark:bg-card sm:p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-heading text-3xl text-primary-foreground/45">
+                    <span className="font-heading text-3xl text-primary-foreground dark:text-primary">
                       {step.number}
                     </span>
-                    <span className="grid size-10 place-items-center rounded-full bg-primary-foreground/12">
+                    <span className="grid size-10 place-items-center rounded-full bg-primary-foreground/12 dark:bg-accent/70 dark:text-primary">
                       <Icon className="size-4.5" aria-hidden="true" />
                     </span>
                   </div>
                   <h3 className="mt-8 text-lg font-semibold tracking-[-0.01em]">
                     {step.label}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-primary-foreground/72">
+                  <p className="mt-2 text-sm leading-6 text-primary-foreground dark:text-muted-foreground">
                     {step.description}
                   </p>
                 </li>
@@ -207,7 +207,7 @@ export default function HomePage() {
               className="absolute -inset-3 -z-10 rounded-[2.25rem] bg-accent/40"
               aria-hidden="true"
             />
-            <div className="rounded-[2rem] border border-border bg-card p-6 shadow-sm shadow-foreground/[0.04] sm:p-8">
+            <div className="rounded-[2rem] border border-border bg-card p-6 shadow-sm shadow-black/[0.05] dark:shadow-black/40 sm:p-8">
               <div className="flex items-center gap-3">
                 <span className="grid size-11 place-items-center rounded-2xl bg-primary text-primary-foreground">
                   <ShieldCheck className="size-5" aria-hidden="true" />

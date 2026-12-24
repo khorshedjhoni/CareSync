@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Toaster } from "sonner";
 
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ThemeToaster } from "@/components/theme-toaster";
 
 import "./globals.css";
 
@@ -20,6 +20,8 @@ export const metadata: Metadata = {
   },
 };
 
+const themeInitScript = `(function(){var dark=false;try{var stored=localStorage.getItem("caresync-theme");if(stored==="dark"){dark=true;}else if(stored!=="light"){dark=window.matchMedia("(prefers-color-scheme: dark)").matches;}}catch(error){try{dark=window.matchMedia("(prefers-color-scheme: dark)").matches;}catch(error){}}var root=document.documentElement;root.classList.toggle("dark",dark);root.dataset.theme=dark?"dark":"light";root.style.colorScheme=dark?"dark":"light";})();`;
+
 export const viewport: Viewport = {
   themeColor: "#0f766e",
   width: "device-width",
@@ -32,7 +34,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main-content"
@@ -47,12 +52,7 @@ export default function RootLayout({
           </main>
           <SiteFooter />
         </AuthProvider>
-        <Toaster
-          position="top-right"
-          richColors
-          closeButton
-          duration={4000}
-        />
+        <ThemeToaster />
       </body>
     </html>
   );

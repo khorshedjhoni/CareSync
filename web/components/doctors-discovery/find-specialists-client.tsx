@@ -164,7 +164,7 @@ export function FindSpecialistsClient() {
                     <p className="mt-1 text-sm text-muted-foreground">{doctor.specialty}</p>
                   </div>
                   {doctor.badgeStatus === "Granted" ? <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary">Verified badge</span> : null}
-                  {doctor.demo ? <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">Demo data</span> : null}
+                  {doctor.demo ? <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">Demo data</span> : null}
                 </div>
                 <div className="mt-4 space-y-2 text-sm text-muted-foreground">
                   <p className="flex items-center gap-2"><MapPin className="size-4" aria-hidden="true" />{doctor.city || "Location not listed"}</p>

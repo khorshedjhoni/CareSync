@@ -127,7 +127,7 @@ export function AvatarCard({ user }: { user: AuthUser }) {
   return (
     <section
       aria-labelledby="profile-photo-title"
-      className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)]"
+      className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)]"
     >
       <div className="flex items-start gap-4">
         <UserAvatar user={user} className="size-20 text-xl ring-2 ring-primary/10" />
@@ -166,7 +166,7 @@ export function AvatarCard({ user }: { user: AuthUser }) {
                 ? "profile-avatar-error profile-avatar-hint"
                 : "profile-avatar-hint"
             }
-            className="block w-full cursor-pointer rounded-xl border border-input bg-background px-3 py-2 text-sm text-muted-foreground transition-[border-color,box-shadow] file:mr-3 file:rounded-full file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+            className="block w-full cursor-pointer rounded-xl border border-input bg-background px-3 py-2 text-sm text-muted-foreground transition-[border-color,box-shadow] file:mr-3 file:rounded-full file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
           />
           {selectedFile && (
             <p id="profile-avatar-hint" className="text-xs leading-5 text-muted-foreground">

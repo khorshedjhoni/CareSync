@@ -54,7 +54,7 @@ export function ContactChannels({
     return (
       <section
         aria-labelledby="contact-channels-title"
-        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8"
       >
         <h2
           id="contact-channels-title"
@@ -73,7 +73,7 @@ export function ContactChannels({
     return (
       <section
         aria-labelledby="contact-channels-title"
-        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8"
       >
         <h2
           id="contact-channels-title"
@@ -91,7 +91,7 @@ export function ContactChannels({
   return (
     <section
       aria-labelledby="contact-channels-title"
-      className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+      className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8"
     >
       <h2
         id="contact-channels-title"

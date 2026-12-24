@@ -74,7 +74,7 @@ export function AdminPaymentsPanel({ tone = "a" }: { tone?: DashboardSectionTone
                     <td className="py-3 pr-3 font-mono text-xs text-foreground">{p.appointmentId}</td>
                     <td className="py-3 pr-3 text-foreground">{formatBdtFromMinor(p.amountMinor)}</td>
                     <td className="py-3 pr-3 text-foreground">{p.status}</td>
-                    <td className="py-3 pr-3 text-foreground">{p.reconciliationState}{p.manualReviewReason ? <div className="text-xs text-amber-700 dark:text-amber-300">{p.manualReviewReason}</div> : null}</td>
+                    <td className="py-3 pr-3 text-foreground">{p.reconciliationState}{p.manualReviewReason ? <div className="text-xs text-amber-800 dark:text-amber-300">{p.manualReviewReason}</div> : null}</td>
                     <td className="py-3 pr-3 text-xs text-muted-foreground">{p.stripePaymentIntentId ?? p.stripeSessionId ?? "—"}</td>
                     <td className="py-3 text-foreground">{new Date(p.createdAt).toLocaleString()}</td>
                   </tr>

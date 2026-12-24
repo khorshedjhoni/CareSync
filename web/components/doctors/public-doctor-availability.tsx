@@ -194,7 +194,7 @@ export function PublicDoctorAvailability({ doctorId }: { doctorId: string }) {
     <div className="space-y-6">
       <section
         aria-labelledby="public-doctor-profile-title"
-        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
@@ -225,7 +225,7 @@ export function PublicDoctorAvailability({ doctorId }: { doctorId: string }) {
               </span>
             )}
             {doctor.demo ? (
-              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <span className="inline-flex items-center rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
                 Demo data
               </span>
             ) : null}
@@ -288,7 +288,7 @@ export function PublicDoctorAvailability({ doctorId }: { doctorId: string }) {
 
       <section
         aria-labelledby="public-doctor-slots-title"
-        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8"
+        className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8"
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
           <div>

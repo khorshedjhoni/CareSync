@@ -36,7 +36,7 @@ export function DashboardSection({
     <section
       id={id}
       className={cn(
-        "rounded-[2rem] scroll-mt-24 border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8",
+        "rounded-[2rem] scroll-mt-24 border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8",
         tone === "a"
           ? "border-primary/15 bg-(--section-a)"
           : "border-border bg-(--section-b)",

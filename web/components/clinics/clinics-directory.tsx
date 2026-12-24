@@ -79,7 +79,7 @@ export function ClinicsDirectory() {
                   <article key={clinic.name} className="rounded-[1.75rem] border border-border bg-card p-6 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="font-heading text-xl tracking-[-0.02em] text-foreground">{clinic.name}</h3>
-                      {clinic.demo ? <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">Demo data</span> : null}
+                      {clinic.demo ? <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">Demo data</span> : null}
                     </div>
                     <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="size-4" aria-hidden="true" />{clinic.city || "Location not listed"}</p>
                     <p className="mt-2 text-sm text-muted-foreground">{clinic.doctorCount} doctor{clinic.doctorCount === 1 ? "" : "s"} listed</p>

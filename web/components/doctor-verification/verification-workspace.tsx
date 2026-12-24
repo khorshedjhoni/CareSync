@@ -68,7 +68,7 @@ const APPLICATION_FIELDS = new Set([
 ]);
 
 const textareaClassName =
-  "flex min-h-28 w-full resize-y rounded-xl border border-input bg-background px-3.5 py-3 text-base text-foreground shadow-sm shadow-foreground/[0.02] transition-[border-color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground/65 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+  "flex min-h-28 w-full resize-y rounded-xl border border-input bg-background px-3.5 py-3 text-base text-foreground shadow-sm shadow-black/[0.03] dark:shadow-black/40 transition-[border-color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-sm";
 
 function WorkspaceMessage({
   tone = "neutral",
@@ -509,7 +509,7 @@ export function DoctorVerificationWorkspace({ tone = "a" }: { tone?: DashboardSe
     <div className="space-y-6">
       <section
         aria-labelledby="verification-status-title"
-        className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+        className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -601,7 +601,7 @@ export function DoctorVerificationWorkspace({ tone = "a" }: { tone?: DashboardSe
       <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
         <section
           aria-labelledby="application-details-title"
-          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 1) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 1) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           <div className="border-b border-border pb-5">
             <h2
@@ -693,7 +693,7 @@ export function DoctorVerificationWorkspace({ tone = "a" }: { tone?: DashboardSe
                     clearFieldError("specialtyOrDepartment");
                   }}
                   aria-invalid={Boolean(fieldErrors.specialtyOrDepartment)}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
                 >
                   <option value="">Select a department</option>
                   {specialtyOrDepartment &&
@@ -962,7 +962,7 @@ export function DoctorVerificationWorkspace({ tone = "a" }: { tone?: DashboardSe
 
         <section
           aria-labelledby="license-documents-title"
-          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 2) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+          className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--shadow-color)_45%,transparent)] sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 2) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
         >
           <div className="border-b border-border pb-5">
             <h2
@@ -1049,7 +1049,7 @@ export function DoctorVerificationWorkspace({ tone = "a" }: { tone?: DashboardSe
                     ? "license-document-error license-document-hint"
                     : "license-document-hint"
                 }
-                className="block w-full cursor-pointer rounded-xl border border-input bg-background px-3 py-2 text-sm text-muted-foreground transition-[border-color,box-shadow] file:mr-3 file:rounded-full file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+                className="block w-full cursor-pointer rounded-xl border border-input bg-background px-3 py-2 text-sm text-muted-foreground transition-[border-color,box-shadow] file:mr-3 file:rounded-full file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
               />
               <p
                 id="license-document-hint"

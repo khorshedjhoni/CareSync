@@ -3,7 +3,7 @@ const DEMO_MAP_URL = `https://www.openstreetmap.org/export/embed.html?bbox=${DEM
 
 export function DemoMap() {
   return (
-    <figure className="rounded-[1.75rem] border border-border bg-card p-5 shadow-sm shadow-foreground/[0.03]">
+    <figure className="rounded-[1.75rem] border border-border bg-card p-5 shadow-sm shadow-black/[0.04] dark:shadow-black/40">
       <figcaption className="flex items-center gap-2 text-sm font-semibold text-foreground">
         <span className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">
           Interactive demo map

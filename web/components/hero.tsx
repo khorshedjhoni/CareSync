@@ -177,7 +177,7 @@ export function Hero() {
             aria-hidden="true"
           />
 
-          <div className="relative rounded-[2rem] border border-border/90 bg-card/95 p-5 shadow-[0_30px_80px_-35px_color-mix(in_oklch,var(--foreground)_35%,transparent)] backdrop-blur sm:p-7">
+          <div className="relative rounded-[2rem] border border-border/90 bg-card/95 p-5 shadow-[0_30px_80px_-35px_color-mix(in_oklch,var(--shadow-color)_35%,transparent)] backdrop-blur sm:p-7">
             <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
               <div>
                 <p className="text-xs font-semibold tracking-[0.13em] text-primary uppercase">

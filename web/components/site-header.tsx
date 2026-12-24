@@ -18,6 +18,7 @@ import { toast } from "@/lib/toast";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -102,13 +103,13 @@ export function SiteHeader() {
           <BrandLogo />
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label="Primary" className="hidden xl:block">
           <ul className="flex items-center gap-1">
             {navigation.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="inline-flex h-10 items-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
+                  className="inline-flex h-10 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
                 >
                   {item.label}
                 </Link>
@@ -117,7 +118,8 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden items-center justify-end md:flex">
+        <div className="hidden items-center justify-end gap-2 xl:flex">
+          <ThemeToggle />
           {status === "loading" ? (
             <div
               role="status"
@@ -158,7 +160,7 @@ export function SiteHeader() {
             <Button
               variant="outline"
               size="icon"
-              className="rounded-full md:hidden"
+              className="rounded-full xl:hidden"
               aria-label="Open menu"
             >
               <Menu aria-hidden="true" />
@@ -171,6 +173,11 @@ export function SiteHeader() {
                 A clearer path to specialist appointments and follow-up care.
               </SheetDescription>
             </SheetHeader>
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background/70 py-1 pr-1 pl-4">
+              <span className="text-sm font-medium text-foreground">Theme</span>
+              <ThemeToggle />
+            </div>
 
             <nav aria-label="Mobile" className="mt-4">
               <ul className="flex flex-col gap-1.5">

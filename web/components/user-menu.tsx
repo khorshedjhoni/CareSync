@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -58,7 +58,7 @@ export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
         <button
           type="button"
           aria-label={`Account menu for ${user.name}`}
-          className="group inline-flex items-center gap-2.5 rounded-full border border-border bg-background/75 py-1.5 pr-3 pl-1.5 text-left shadow-sm shadow-foreground/[0.03] transition-colors hover:border-primary/30 hover:bg-accent/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="group inline-flex items-center gap-2.5 rounded-full border border-border bg-background/75 py-1.5 pr-3 pl-1.5 text-left shadow-sm shadow-black/[0.04] dark:shadow-black/40 transition-colors hover:border-primary/30 hover:bg-accent/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <UserAvatar user={user} className="size-8" />
           <span className="flex min-w-0 flex-col">

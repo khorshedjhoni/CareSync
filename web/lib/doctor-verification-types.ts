@@ -71,7 +71,7 @@ export function getDoctorApplicationStatusTone(
   if (status === "Rejected") {
     return "bg-destructive/10 text-destructive";
   }
-  return "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+  return "bg-amber-500/15 text-amber-800 dark:text-amber-300";
 }
 
 export function isApplicationEditable(application: DoctorApplication | null): boolean {
