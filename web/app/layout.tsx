@@ -47,7 +47,12 @@ export default function RootLayout({
           </main>
           <SiteFooter />
         </AuthProvider>
-        <Toaster position="top-right" richColors closeButton />
+        <Toaster
+          position="top-right"
+          richColors
+          closeButton
+          duration={4000}
+        />
       </body>
     </html>
   );

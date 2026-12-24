@@ -11,7 +11,7 @@ import {
   Stethoscope,
   UserRound,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { AuthDivider } from "@/components/auth/auth-divider";

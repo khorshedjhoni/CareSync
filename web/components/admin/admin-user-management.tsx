@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, RefreshCw, Users } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { dashboardTone, type DashboardSectionTone } from "@/components/dashboard/dashboard-section";
 
 import { Button } from "@/components/ui/button";

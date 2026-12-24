@@ -11,7 +11,7 @@ import {
   RefreshCw,
   UserRound,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
 import { ClinicalRecordDialog } from "@/components/doctor-dashboard/clinical-record-dialog";

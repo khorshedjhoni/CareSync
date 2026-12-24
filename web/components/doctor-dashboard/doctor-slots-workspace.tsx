@@ -14,7 +14,7 @@ import {
   Trash2,
   Video,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { SlotFormFields } from "@/components/doctor-dashboard/slot-form-fields";
 import { Button } from "@/components/ui/button";

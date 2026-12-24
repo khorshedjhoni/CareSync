@@ -12,7 +12,7 @@ import {
   RefreshCw,
   XCircle,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { DashboardSection, dashboardTone } from "@/components/dashboard/dashboard-section";
