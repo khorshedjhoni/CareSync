@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { OperatorDashboard } from "@/components/doctor-dashboard/operator-dashboard";
+import { DashboardHashScroll } from "@/components/dashboard/dashboard-hash-scroll";
 
 export const metadata: Metadata = {
   title: "Doctor dashboard",
@@ -43,6 +44,7 @@ export default function OperatorDashboardPage() {
         </div>
 
         <div className="mt-10">
+          <DashboardHashScroll />
           <OperatorDashboard />
         </div>
       </div>

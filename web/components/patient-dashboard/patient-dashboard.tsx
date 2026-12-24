@@ -322,6 +322,7 @@ export function PatientDashboard() {
       </section>
 
       <DashboardSection
+        id="appointments"
         tone={dashboardTone(1)}
         icon={CalendarClock}
         title="Upcoming appointments"
@@ -425,6 +426,7 @@ export function PatientDashboard() {
       </DashboardSection>
 
       <DashboardSection
+        id="payments"
         tone={dashboardTone(3)}
         icon={CreditCard}
         title="Payment history"

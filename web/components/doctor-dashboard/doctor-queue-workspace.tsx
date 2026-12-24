@@ -161,7 +161,10 @@ export function DoctorQueueWorkspace({ tone = "a" }: { tone?: DashboardSectionTo
   }
 
   return (
-    <section className={`rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${tone === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
+    <section
+      id="queue"
+      className={`scroll-mt-24 rounded-[2rem] border p-6 shadow-[0_28px_70px_-40px_color-mix(in_oklch,var(--foreground)_45%,transparent)] sm:p-8 ${tone === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <span className="mt-1 h-12 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />

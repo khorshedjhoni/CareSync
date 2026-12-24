@@ -1,13 +1,16 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   CalendarClock,
   ChevronDown,
   LayoutDashboard,
   Loader2,
   LogOut,
+  ReceiptText,
   UserRound,
+  Wallet,
 } from "lucide-react";
 
 import {
@@ -20,6 +23,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { ROLE_LABELS, type AuthUser } from "@/lib/auth-types";
+import {
+  getDashboardNavItems,
+  isDashboardNavItemActive,
+  type DashboardNavKey,
+} from "@/lib/dashboard-nav";
+import {
+  notifyDashboardHashChangeSoon,
+  useDashboardHash,
+} from "@/lib/use-dashboard-hash";
 
 type UserMenuProps = {
   user: AuthUser;
@@ -27,20 +39,18 @@ type UserMenuProps = {
   onLogout: () => void;
 };
 
-export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
-  const dashboard =
-    user.role === "ADMIN"
-      ? { href: "/dashboard/admin", label: "Dashboard" }
-      : user.role === "DOCTOR"
-        ? { href: "/dashboard/operator", label: "Dashboard" }
-        : { href: "/dashboard/patient", label: "Dashboard" };
+const navIcons = {
+  dashboard: LayoutDashboard,
+  appointments: CalendarClock,
+  transactions: ReceiptText,
+  queue: CalendarClock,
+  earnings: Wallet,
+} satisfies Record<DashboardNavKey, typeof LayoutDashboard>;
 
-  const secondary =
-    user.role === "DOCTOR"
-      ? { href: "/dashboard/operator", label: "Queue" }
-      : user.role === "PATIENT"
-        ? { href: "/dashboard/patient", label: "Appointments" }
-        : null;
+export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
+  const pathname = usePathname();
+  const hash = useDashboardHash();
+  const navItems = getDashboardNavItems(user.role);
 
   return (
     <DropdownMenu>
@@ -84,20 +94,27 @@ export function UserMenu({ user, loggingOut, onLogout }: UserMenuProps) {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href={dashboard.href}>
-            <LayoutDashboard aria-hidden="true" />
-            {dashboard.label}
-          </Link>
-        </DropdownMenuItem>
-        {secondary && (
-          <DropdownMenuItem asChild>
-            <Link href={secondary.href}>
-              <CalendarClock aria-hidden="true" />
-              {secondary.label}
-            </Link>
-          </DropdownMenuItem>
-        )}
+        {navItems.map((item) => {
+          const Icon = navIcons[item.key];
+          const active = isDashboardNavItemActive(item, pathname, hash);
+          return (
+            <DropdownMenuItem key={item.key} asChild>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                onClick={notifyDashboardHashChangeSoon}
+                className={
+                  active
+                    ? "bg-accent/70 font-semibold text-primary focus:bg-accent/70"
+                    : undefined
+                }
+              >
+                <Icon aria-hidden="true" />
+                {item.label}
+              </Link>
+            </DropdownMenuItem>
+          );
+        })}
         <DropdownMenuItem asChild>
           <Link href="/profile">
             <UserRound aria-hidden="true" />

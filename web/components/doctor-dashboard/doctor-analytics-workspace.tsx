@@ -42,6 +42,7 @@ export function DoctorAnalyticsWorkspace({ tone = "a" }: { tone?: DashboardSecti
 
   return (
     <DashboardSection
+      id="earnings"
       tone={tone}
       icon={BarChart3}
       title="Analytics"

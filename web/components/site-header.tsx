@@ -3,7 +3,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowUpRight, CalendarClock, LayoutDashboard, Loader2, LogOut, Menu, UserRound } from "lucide-react";
+import {
+  ArrowUpRight,
+  CalendarClock,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  Menu,
+  ReceiptText,
+  UserRound,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
@@ -22,6 +32,23 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { UserMenu } from "@/components/user-menu";
 import { getApiErrorMessage } from "@/lib/api";
 import { ROLE_LABELS } from "@/lib/auth-types";
+import {
+  getDashboardNavItems,
+  isDashboardNavItemActive,
+  type DashboardNavKey,
+} from "@/lib/dashboard-nav";
+import {
+  notifyDashboardHashChangeSoon,
+  useDashboardHash,
+} from "@/lib/use-dashboard-hash";
+
+const dashboardNavIcons = {
+  dashboard: LayoutDashboard,
+  appointments: CalendarClock,
+  transactions: ReceiptText,
+  queue: CalendarClock,
+  earnings: Wallet,
+} satisfies Record<DashboardNavKey, typeof LayoutDashboard>;
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -37,6 +64,7 @@ export function SiteHeader() {
   const { user, status, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const hash = useDashboardHash();
 
   async function handleLogout() {
     if (loggingOut) {
@@ -190,24 +218,36 @@ export function SiteHeader() {
                       </p>
                     </div>
                   </div>
-                  <SheetClose asChild>
-                    <Button asChild variant="outline" className="mt-4 w-full bg-background/70">
-                      <Link href={user.role === "ADMIN" ? "/dashboard/admin" : user.role === "DOCTOR" ? "/dashboard/operator" : "/dashboard/patient"}>
-                        <LayoutDashboard aria-hidden="true" />
-                        Dashboard
-                      </Link>
-                    </Button>
-                  </SheetClose>
-                  {user.role !== "ADMIN" && (
-                    <SheetClose asChild>
-                      <Button asChild variant="outline" className="mt-2 w-full bg-background/70">
-                        <Link href={user.role === "DOCTOR" ? "/dashboard/operator" : "/dashboard/patient"}>
-                          <CalendarClock aria-hidden="true" />
-                          {user.role === "DOCTOR" ? "Queue" : "Appointments"}
-                        </Link>
-                      </Button>
-                    </SheetClose>
-                  )}
+                  {getDashboardNavItems(user.role).map((item, index) => {
+                    const Icon = dashboardNavIcons[item.key];
+                    const active = isDashboardNavItemActive(
+                      item,
+                      pathname,
+                      hash,
+                    );
+                    return (
+                      <SheetClose key={item.key} asChild>
+                        <Button
+                          asChild
+                          variant="outline"
+                          className={`${index === 0 ? "mt-4" : "mt-2"} w-full ${
+                            active
+                              ? "border-primary/50 bg-accent font-semibold text-primary"
+                              : "bg-background/70"
+                          }`}
+                        >
+                          <Link
+                            href={item.href}
+                            aria-current={active ? "page" : undefined}
+                            onClick={notifyDashboardHashChangeSoon}
+                          >
+                            <Icon aria-hidden="true" />
+                            {item.label}
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    );
+                  })}
                   <SheetClose asChild>
                     <Button
                       asChild
