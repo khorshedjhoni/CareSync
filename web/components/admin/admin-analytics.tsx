@@ -38,6 +38,8 @@ export function AdminAnalyticsPanel({ tone = "a" }: { tone?: DashboardSectionTon
     return () => { cancelled = true; };
   }, []);
 
+  const topSpecialty = data?.topSpecialties[0] ?? null;
+
   return (
     <section className={`rounded-[2rem] border p-6 sm:p-8 ${dashboardTone((tone === "a" ? 0 : 1) + 0) === "a" ? "border-primary/15 bg-(--section-a)" : "border-border bg-(--section-b)"}`}>
       <div className="flex items-center gap-2">
@@ -58,7 +60,7 @@ export function AdminAnalyticsPanel({ tone = "a" }: { tone?: DashboardSectionTon
             <div className="rounded-2xl border border-border bg-background/60 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Total revenue</p><p className="mt-2 font-heading text-2xl text-foreground">{formatBdtFromMinor(data.totalRevenueMinor)}</p></div>
             <div className="rounded-2xl border border-border bg-background/60 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Total users</p><p className="mt-2 font-heading text-2xl text-foreground">{data.totalUsers}</p></div>
             <div className="rounded-2xl border border-border bg-background/60 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Active appointments</p><p className="mt-2 font-heading text-2xl text-foreground">{data.activeAppointments}</p></div>
-            <div className="rounded-2xl border border-border bg-background/60 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Top specialties</p><p className="mt-2 font-heading text-2xl text-foreground">{data.topSpecialties.length}</p></div>
+            <div className="rounded-2xl border border-border bg-background/60 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Top specialties</p>{topSpecialty ? <><p className="mt-2 truncate font-heading text-xl text-foreground" title={topSpecialty.specialty}>{topSpecialty.specialty}</p><p className="mt-1 text-xs font-medium text-muted-foreground">{topSpecialty.count} {topSpecialty.count === 1 ? "appointment" : "appointments"}</p></> : <p className="mt-2 font-heading text-2xl text-foreground">—</p>}</div>
           </div>
           <div className="mt-6">
             <h3 className="text-sm font-semibold text-foreground">Top specialties</h3>

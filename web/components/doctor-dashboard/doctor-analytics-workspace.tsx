@@ -62,7 +62,7 @@ export function DoctorAnalyticsWorkspace({ tone = "a" }: { tone?: DashboardSecti
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-2xl border border-border bg-card/80 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Total revenue</p><p className="mt-2 font-heading text-2xl text-foreground">{formatBdtFromMinor(data.totalRevenueMinor)}</p></div>
             <div className="rounded-2xl border border-border bg-card/80 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Average rating</p><p className="mt-2 font-heading text-2xl text-foreground">{data.averagePatientRating?.toFixed(2) ?? "—"}</p></div>
-            <div className="rounded-2xl border border-border bg-card/80 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Paid appointments</p><p className="mt-2 font-heading text-2xl text-foreground">{data.totalAppointmentCount}</p></div>
+            <div className="rounded-2xl border border-border bg-card/80 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Total appointments</p><p className="mt-2 font-heading text-2xl text-foreground">{data.totalAppointmentCount}</p><p className="mt-1 text-xs text-muted-foreground">Paid, not cancelled</p></div>
             <div className="rounded-2xl border border-border bg-card/80 p-4"><p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Months tracked</p><p className="mt-2 font-heading text-2xl text-foreground">{data.monthlyAppointmentVolume.length}</p></div>
           </div>
           <div className="mt-6">
