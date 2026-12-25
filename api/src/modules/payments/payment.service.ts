@@ -1051,6 +1051,17 @@ export async function getPaymentReceiptPdf(
     );
   }
 
+  const doctor = await findUserById(freshAppointment.doctorId);
+  const doctorLicense =
+    doctor?.doctorApplication?.status === "Approved"
+      ? doctor.doctorApplication.details.medicalLicense?.trim() || null
+      : null;
+  const paidAt = (
+    reconciled.paidAt ??
+    freshAppointment.confirmedAt ??
+    freshAppointment.updatedAt
+  ).toISOString();
+
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([595.28, 841.89]); // A4
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -1070,9 +1081,9 @@ export async function getPaymentReceiptPdf(
     y -= size + 8;
   };
 
-  draw("CareSync Payment Receipt", { bold: true, size: 20 });
+  draw("Consultation Invoice", { bold: true, size: 20 });
   y -= 6;
-  draw("This receipt confirms a backend-verified Stripe payment for a CareSync appointment.", { size: 10, color: rgb(0.35, 0.4, 0.45) });
+  draw("This invoice confirms a backend-verified Stripe payment for a CareSync appointment.", { size: 10, color: rgb(0.35, 0.4, 0.45) });
   y -= 8;
 
   const line = () => {
@@ -1081,11 +1092,9 @@ export async function getPaymentReceiptPdf(
   };
 
   line();
-  draw("Receipt details", { bold: true, size: 13 });
-  draw(`Receipt ID: ${reconciled._id.toHexString()}`);
-  draw(`Payment status: ${freshAppointment.paymentStatus}`);
+  draw("Invoice details", { bold: true, size: 13 });
+  draw(`Invoice ID: ${reconciled._id.toHexString()}`);
   draw(`Appointment status: ${freshAppointment.status}`);
-  draw(`Paid at: ${(reconciled.paidAt ?? freshAppointment.confirmedAt ?? freshAppointment.updatedAt).toISOString()}`);
   y -= 4;
   line();
   draw("Patient", { bold: true, size: 13 });
@@ -1096,14 +1105,23 @@ export async function getPaymentReceiptPdf(
   draw("Doctor / consultation", { bold: true, size: 13 });
   draw(`Doctor: ${freshAppointment.doctorProfessionalName}`);
   draw(`Specialty: ${freshAppointment.doctorSpecialtyOrDepartment}`);
+  draw(`Registration / license number: ${doctorLicense ?? "Not available"}`);
   draw(`Date: ${freshAppointment.date}`);
   draw(`Time: ${freshAppointment.startTime} - ${freshAppointment.endTime} (Asia/Dhaka)`);
   draw(`Mode: ${freshAppointment.mode}`);
   draw(`Clinic: ${freshAppointment.clinicAffiliation ?? "Not listed"}`);
   y -= 4;
   line();
-  draw("Payment", { bold: true, size: 13 });
-  draw(`Amount: ${formatMoney(reconciled.amountMinor, reconciled.currency)}`);
+  draw("Fee breakdown", { bold: true, size: 13 });
+  draw(`Consultation fee: ${formatMoney(freshAppointment.feeMinor, freshAppointment.currency)}`);
+  draw(`Other charges: ${formatMoney(0, freshAppointment.currency)}`);
+  draw(`Total paid: ${formatMoney(reconciled.amountMinor, reconciled.currency)}`);
+  draw(`Currency: ${freshAppointment.currency}`);
+  y -= 4;
+  line();
+  draw("Payment confirmation", { bold: true, size: 13 });
+  draw(`Status: ${freshAppointment.paymentStatus}`);
+  draw(`Paid date: ${paidAt}`);
   draw(`Stripe session: ${reconciled.stripeSessionId ?? "N/A"}`);
   draw(`Payment reference: ${reconciled.stripePaymentIntentId ?? "N/A"}`);
   y -= 8;
