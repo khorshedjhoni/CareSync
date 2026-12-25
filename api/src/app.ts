@@ -67,6 +67,15 @@ export function createApp(): express.Express {
     stripeWebhookRouter,
   );
 
+  app.get("/", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({
+      service: "CareSync API",
+      status: "ok",
+      health: "/api/health",
+    });
+  });
+
   app.use("/api/health", healthRouter);
   app.use("/api/auth/google", googleOAuthRouter);
   app.use("/api/auth", authRouter);
