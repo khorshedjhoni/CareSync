@@ -5,7 +5,7 @@ CareSync is a healthcare appointment and doctor-management platform for patients
 ## Live deployment
 
 - Web app (Vercel): https://caresync-web-eight.vercel.app
-- API (Vercel): deployed as a separate Vercel project from the same repository (`api/` root)
+- API (Vercel): https://caresync-api-nine.vercel.app (deployed as a separate Vercel project from the same repository, `api/` root)
 
 > If you redeploy to different Vercel URLs, update `APP_ORIGIN`, `API_URL`, Google OAuth redirect URI, and Stripe webhook URL to match the new origins.
 
@@ -202,21 +202,28 @@ These are demonstration credentials only. Do not use them as production credenti
 | Patient | `demo.patient.5@caresync.demo` | |
 | Patient | `demo.patient.6@caresync.demo` | |
 
-- **Shared demo password (all seeded demo doctors and patients):** `PUT-THE-REAL-PASSWORD-HERE`
-- This password is for demonstration accounts only and must not be reused.
+- **Demo doctor password (all seeded demo doctors):** `DOCTOR-PASSWORD`
+- **Demo patient password (all seeded demo patients):** `PATIENT-PASSWORD`
+- These passwords are for demonstration accounts only and must not be reused.
 - Passwords are not hardcoded in code; the seed reads `DEMO_DOCTOR_PASSWORD` and `DEMO_PATIENT_PASSWORD` from environment variables.
 
 **Create demo accounts (run only against an intended demo database):**
 
 ```bash
-# in api/.env or shell env (use strong demo-only values; do not reuse real passwords)
+# in api/.env or shell env (use the demo passwords listed above)
 DEMO_SEED_CONFIRM=true
-DEMO_DOCTOR_PASSWORD=Jhoni400200
-DEMO_PATIENT_PASSWORD=Jhoni400400
 pnpm --filter @caresync/api seed:demo
 ```
 
 Demo users are clearly labeled in seeded data (`demo: true`) and the UI shows demo labels where applicable.
+
+## Notes for reviewers
+
+- **Stripe test card:** `4242 4242 4242 4242`, any future expiry date, any CVC.
+- **Appointment flow:** Pending until paid, then Confirmed → In-Progress → Completed, with Cancelled from Pending.
+- **Routes:** The "All Doctors" listing is at `/find-specialists`; payment result pages are under `/payment/*` (`/payment/success`, `/payment/fail`, `/payment/cancel`).
+- **Demo data:** Demo data is labelled in both seeded records and the UI.
+- **Online consultation:** Online consultation is a booking mode only.
 
 ## Important security & demonstration notes
 
