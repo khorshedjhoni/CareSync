@@ -253,7 +253,9 @@ export const validateRejectFeedbackInput: RequestHandler = (req, res, next) => {
   try {
     const input = ensurePlainObject(req.body);
     rejectUnknownFields(input, ["feedback"]);
-    res.locals.validatedBody = parseRejectFeedback(input.feedback);
+    res.locals.validatedBody = {
+      feedback: parseRejectFeedback(input.feedback),
+    };
     next();
   } catch (error) {
     next(error);
