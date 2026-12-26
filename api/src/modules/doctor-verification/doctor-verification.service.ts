@@ -228,11 +228,7 @@ export async function approveApplication(
 ): Promise<DoctorApplication> {
   const user = await findUserById(userId);
   if (!user) {
-    throw new AppError(
-      401,
-      "UNAUTHENTICATED",
-      "Authentication is required.",
-    );
+    throw new AppError(404, "NOT_FOUND", "This user does not exist.");
   }
 
   const existing = user.doctorApplication ?? null;
@@ -284,11 +280,7 @@ export async function rejectApplication(
 ): Promise<DoctorApplication> {
   const user = await findUserById(userId);
   if (!user) {
-    throw new AppError(
-      401,
-      "UNAUTHENTICATED",
-      "Authentication is required.",
-    );
+    throw new AppError(404, "NOT_FOUND", "This user does not exist.");
   }
 
   const existing = user.doctorApplication ?? null;
