@@ -41,6 +41,13 @@ export function createApp(): express.Express {
     next();
   });
   app.use(protectCookieMutations);
+
+  app.use(
+    "/api/webhooks/stripe",
+    express.raw({ type: "application/json", limit: "1mb" }),
+    stripeWebhookRouter,
+  );
+
   app.use((req, res, next) => {
     if (
       req.method === "POST" &&
@@ -60,12 +67,6 @@ export function createApp(): express.Express {
 
     defaultJsonParser(req, res, next);
   });
-
-  app.post(
-    "/api/webhooks/stripe",
-    express.raw({ type: "application/json", limit: "1mb" }),
-    stripeWebhookRouter,
-  );
 
   app.get("/", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
