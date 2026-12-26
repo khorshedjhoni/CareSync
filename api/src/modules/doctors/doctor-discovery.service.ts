@@ -190,7 +190,7 @@ export async function searchDoctors(query: Record<string, unknown>): Promise<Doc
 
   const now = new Date();
   const slotMatchClauses: Record<string, unknown>[] = [
-    { $eq: ["$doctorId", "$doctorId"] },
+    { $eq: ["$$doctorId", "$doctorId"] },
     { $eq: ["$status", "available"] },
     { $gt: ["$startAt", now] },
   ];
@@ -225,7 +225,7 @@ export async function searchDoctors(query: Record<string, unknown>): Promise<Doc
         from: REVIEWS_COLLECTION,
         let: { doctorId: "$_id" },
         pipeline: [
-          { $match: { $expr: { $eq: ["$doctorId", "$doctorId"] } } },
+          { $match: { $expr: { $eq: ["$$doctorId", "$doctorId"] } } },
           { $group: { _id: "$doctorId", averageRating: { $avg: "$rating" }, reviewCount: { $sum: 1 } } },
         ],
         as: "ratingStats",
